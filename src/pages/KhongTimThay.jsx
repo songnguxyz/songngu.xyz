@@ -13,22 +13,21 @@ function KhongTimThay() {
   return (
     <main
       id="noi-dung-chinh"
-      className="grow flex flex-col items-center justify-center relative isolate px-6 pt-32 pb-20 text-center"
+      className="grow grid-canvas flex flex-col items-center justify-center px-6 py-24 text-center"
     >
-
-      <p className="text-7xl md:text-8xl font-extrabold tracking-tight text-mxp-pink dark:text-mxp-mint">
+      <p className="m-0 font-display font-semibold text-7xl sm:text-8xl tracking-tight text-sn-purple dark:text-sn-jade tabular-nums">
         404
       </p>
-      <h1 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white transition-colors duration-200">
+      <h1 className="m-0 mt-4 font-display font-semibold text-3xl sm:text-4xl tracking-tight">
         {t.notFoundTitle}
       </h1>
-      <p className="mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-300 transition-colors duration-200">
+      <p
+        className="m-0 mt-4 max-w-xl text-[18px] leading-[1.65]"
+        style={{ color: "var(--sn-muted)" }}
+      >
         {t.notFoundDesc}
       </p>
-      <Link
-        to="/"
-        className="mt-8 rounded-full bg-mxp-pink px-8 py-4 text-base font-bold text-white shadow-sm hover:brightness-90 transition-[filter] duration-200 focus-ring-offset"
-      >
+      <Link to="/" className="mt-8 sn-btn-primary">
         {t.notFoundBtn}
       </Link>
     </main>

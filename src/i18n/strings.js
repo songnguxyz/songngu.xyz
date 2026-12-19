@@ -1,102 +1,200 @@
-// Chuỗi giao diện theo ngôn ngữ. Dữ liệu nội dung (dự án, đối tác, liên hệ)
-// nằm ở src/content/.
+// Chuỗi giao diện theo ngôn ngữ (VI trước, ngôi “tôi”, không emoji, không phóng đại).
+// Dữ liệu nội dung (dự án wiki, tiện ích, liên minh, liên hệ) nằm ở src/content/.
 export const strings = {
   vi: {
-
-    navHome: "Trang chủ",
-    navProjects: "Meta-Wiki",
-    heroTag: "Cùng kết nối ước mơ của bạn",
-    heroTitle1: "Chia sẻ tri thức",
-    heroTitle2: "theo cách thú vị nhất",
-    heroDesc:
-      "Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại",
-    heroBtn: "Khám phá dự án",
-    projTitle: "Các dự án Wiki",
-    projDesc:
-      "Các dự án cộng đồng và không gian lưu trữ tri thức mà tôi đang vận hành hoặc đóng góp phát triển",
-    netTitle: "Nền tảng & Liên minh",
-    netDesc:
-      "Tôi hoạt động trên nhiều nền tảng lưu trữ mở và tự hào là một phần của phong trào wiki độc lập toàn cầu",
-    learnMore: "Tìm hiểu thêm",
-    navLicenses: "Giấy phép",
-    footerLicense: "Nội dung wiki theo giấy phép CC BY-SA 4.0",
-    navContact: "Liên hệ",
-    licenseTitle: "Giấy phép & Bản quyền",
-    licenseDesc: "Thông tin về giấy phép mã nguồn mở và bản quyền nội dung",
-    contactTitle: "Liên hệ",
-    contactDesc: "Mọi thắc mắc hoặc yêu cầu hợp tác, vui lòng liên hệ qua các kênh dưới đây",
-    wikiContactTitle: "Liên hệ khác",
-    wikiContactDesc: "Một số wiki có địa chỉ liên hệ riêng dành cho nội dung và cộng đồng của dự án đó",
+    siteName: "SongNgư.xyz",
     skipToContent: "Chuyển tới nội dung chính",
-    langToggleLabel: "Chuyển ngôn ngữ",
-    themeToDark: "Chuyển sang giao diện tối",
-    themeToLight: "Chuyển sang giao diện sáng",
-    menuToggleLabel: "Mở/đóng menu",
+    navHome: "Trang chủ",
+    navWikis: "Dự án Wiki",
+    navTools: "Tiện ích",
+    navMeta: "Meta-Wiki",
+    navContact: "Liên hệ",
+    navLegal: "Pháp lý",
+    langToggleLabel: "Chuyển sang tiếng Anh",
+    menuToggleLabel: "Mở hoặc đóng menu điều hướng",
+
+    themeGroupLabel: "Chế độ giao diện",
+    themeSystem: "Theo máy",
+    themeLight: "Sáng",
+    themeDark: "Tối",
+
+    // Hero (Trang chủ)
+    heroLine1: "Cùng kết nối",
+    heroLine2: "ước mơ của bạn",
+    heroDesc:
+      "Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại.",
+    heroBtnStart: "Cùng bắt đầu",
+    heroBtnExplore: "Khám phá dự án",
+    hudSkyFallback: "Bầu trời đêm",
+    hudDragHint: "Kéo thấu kính để quan sát bầu trời",
+    hudReset: "Về Song Ngư",
+    hudPauseMotion: "Tạm dừng chuyển động nền",
+    hudPlayMotion: "Tiếp tục chuyển động nền",
+    lensAriaLabel:
+      "Thấu kính thiên văn di động — kéo chuột hoặc dùng phím mũi tên để quan sát chòm sao Song Ngư và các chòm sao ẩn; nhấn Home để trở về Song Ngư",
+
+    // Trang Dự án Wiki (/duan)
+    wikisTitle: "Dự án Wiki",
+    wikisDesc:
+      "Các không gian lưu trữ tri thức cộng đồng độc lập mà tôi đang vận hành hoặc đồng hành phát triển. Chọn từng dự án để xem chi tiết.",
+    visitSite: "Truy cập trang",
+    closeModal: "Đóng hộp thoại",
+    metaStarted: "Hoạt động",
+    metaRole: "Vai trò",
+    metaHost: "Hạ tầng",
+    metaLicense: "Giấy phép",
+    allianceStripTitle: "Nền tảng lưu trữ và liên minh đồng hành",
+    alliancePause: "Tạm dừng băng logo",
+    alliancePlay: "Chạy băng logo",
+    wikisCtaTitle: "Muốn xây dựng hoặc chuyển dịch wiki độc lập?",
+    wikisCtaDesc:
+      "Trao đổi trực tiếp về hạ tầng lưu trữ, quy chuẩn nội dung hoặc khám phá các tiện ích MediaWiki tôi đang phát triển.",
+
+    // Trang Tiện ích & Công cụ (/tienich)
+    toolsTitle: "Tiện ích và Công cụ",
+    toolsDesc:
+      "Các gadget, phần mở rộng và công cụ mã nguồn mở tôi xây dựng cho cộng đồng MediaWiki và diễn đàn.",
+    toolPreviewPlaceholder: "Hình ảnh thực tế sẽ được cập nhật",
+    toolUpcomingBadge: "Đang định hình",
+
+    // Trang Liên hệ (/lienhe)
+    contactTitle: "Liên hệ",
+    contactDesc:
+      "Mọi thắc mắc hoặc yêu cầu hợp tác về dự án wiki và tiện ích mã nguồn mở, vui lòng liên hệ qua các kênh dưới đây.",
+    ownerName: "Vũ Minh Nguyên",
+    ownerRole: "Chủ nhiệm · SongNgư.xyz",
+    wikiContactTitle: "Liên hệ theo dự án",
+    wikiContactDesc:
+      "Một số wiki và nền tảng có địa chỉ hộp thư riêng dành cho hỗ trợ nội dung và bản quyền.",
+
+    // Trang Pháp lý (/phaply)
+    legalTitle: "Pháp lý",
+    legalDesc:
+      "Thông tin về giấy phép mã nguồn mở, bản quyền nội dung và điều khoản quyền riêng tư trên SongNgư.xyz.",
+    legalJumpLicenses: "1. Giấy phép và Bản quyền",
+    legalJumpPrivacy: "2. Điều khoản Quyền riêng tư",
+    footerLegal: "Pháp lý (Giấy phép & Quyền riêng tư)",
+
+    // 404
     notFoundTitle: "Không tìm thấy trang",
     notFoundDesc:
       "Trang bạn tìm không tồn tại hoặc đã được chuyển sang địa chỉ khác.",
     notFoundBtn: "Về trang chủ",
 
-    // Thẻ SEO theo từng trang
-    siteName: "SongNgư.xyz",
-    seoHomeTitle: "SongNgư.xyz — Kết nối các dự án wiki tiếng Việt",
+    // SEO
+    seoHomeTitle: "SongNgư.xyz — Cùng kết nối ước mơ của bạn",
     seoHomeDesc:
-      "Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại: Wiki Lớp Học Mật Ngữ, Wiki Cookie Run tiếng Việt, Custom Gameshows Wiki và Wiki 100 Bạn Gái.",
-    seoLicenseTitle: "Giấy phép & Bản quyền",
-    seoLicenseDesc:
-      "Thông tin giấy phép Creative Commons cho các dự án wiki và giấy phép MIT cho mã nguồn của SongNgư.xyz.",
+      "Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại: Wiki Lớp Học Mật Ngữ, Wiki Cookie Run tiếng Việt, Custom Gameshows Wiki, Wiki 100 Bạn Gái và các tiện ích MediaWiki.",
+    seoWikisTitle: "Dự án Wiki",
+    seoWikisDesc:
+      "Danh sách các dự án wiki độc lập do SongNgư.xyz vận hành hoặc đồng hành phát triển.",
+    seoToolsTitle: "Tiện ích và Công cụ",
+    seoToolsDesc:
+      "Các tiện ích mã nguồn mở cho MediaWiki và Flarum của SongNgư.xyz: TACP, Log In With MediaWiki và dự án Wizz.",
+    seoLegalTitle: "Pháp lý",
+    seoLegalDesc:
+      "Giấy phép Creative Commons cho các dự án wiki, giấy phép MIT cho mã nguồn và chính sách quyền riêng tư trên Cloudflare Workers của SongNgư.xyz.",
     seoContactTitle: "Liên hệ",
     seoContactDesc:
-      "Các kênh liên hệ của SongNgư.xyz qua email, Discord, Facebook, Twitter, cùng địa chỉ riêng của từng dự án wiki.",
-    seoNotFoundTitle: "Không tìm thấy trang"
+      "Các kênh liên hệ của SongNgư.xyz qua email, Discord, Facebook, Twitter, Wikipedia, Miraheze cùng hộp thư riêng của từng dự án wiki.",
+    seoNotFoundTitle: "Không tìm thấy trang",
   },
   en: {
-
-    navHome: "Home",
-    navProjects: "Meta-Wiki",
-    heroTag: "Connecting your dreams",
-    heroTitle1: "Sharing knowledge",
-    heroTitle2: "in the most exciting way",
-    heroDesc:
-      "Building and connecting solutions for modern knowledge libraries",
-    heroBtn: "Explore Projects",
-    projTitle: "Wiki Projects",
-    projDesc:
-      "Community projects and knowledge repositories I operate or contribute to",
-    netTitle: "Platforms & Alliances",
-    netDesc:
-      "Operating on multiple open hosting platforms and proud to be part of the global independent wiki movement",
-    learnMore: "Learn more",
-    navLicenses: "Licenses",
-    footerLicense: "Wiki content licensed under CC BY-SA 4.0",
-    navContact: "Contact",
-    licenseTitle: "Licenses & Copyright",
-    licenseDesc: "Information about open source licenses and content copyright",
-    contactTitle: "Contact",
-    contactDesc: "For any inquiries or partnership requests, please contact me via the channels below",
-    wikiContactTitle: "Special Contacts",
-    wikiContactDesc: "Some projects and partners have their own contact addresses. Please use the details below to reach me about that project.",
+    siteName: "SongNgư.xyz",
     skipToContent: "Skip to main content",
-    langToggleLabel: "Toggle language",
-    themeToDark: "Switch to dark theme",
-    themeToLight: "Switch to light theme",
-    menuToggleLabel: "Toggle menu",
+    navHome: "Home",
+    navWikis: "Wiki Projects",
+    navTools: "Tools",
+    navMeta: "Meta-Wiki",
+    navContact: "Contact",
+    navLegal: "Legal",
+    langToggleLabel: "Switch to Vietnamese",
+    menuToggleLabel: "Toggle navigation menu",
+
+    themeGroupLabel: "Color theme",
+    themeSystem: "System",
+    themeLight: "Light",
+    themeDark: "Dark",
+
+    // Hero
+    heroLine1: "Connecting",
+    heroLine2: "your dreams",
+    heroDesc:
+      "Building and connecting solutions for modern knowledge libraries.",
+    heroBtnStart: "Get started",
+    heroBtnExplore: "Explore projects",
+    hudSkyFallback: "Night sky",
+    hudDragHint: "Drag the lens to explore the sky",
+    hudReset: "Center Pisces",
+    hudPauseMotion: "Pause sky motion",
+    hudPlayMotion: "Resume sky motion",
+    lensAriaLabel:
+      "Movable astronomical telescope lens — drag with pointer or use arrow keys to explore Pisces and hidden constellations; press Home to return to Pisces",
+
+    // Wiki Projects (/duan)
+    wikisTitle: "Wiki Projects",
+    wikisDesc:
+      "Independent community encyclopedias I operate or partner on. Select any wiki to inspect its details.",
+    visitSite: "Visit site",
+    closeModal: "Close dialog",
+    metaStarted: "Status",
+    metaRole: "Role",
+    metaHost: "Hosting",
+    metaLicense: "License",
+    allianceStripTitle: "Hosting platforms & alliances",
+    alliancePause: "Pause logo strip",
+    alliancePlay: "Resume logo strip",
+    wikisCtaTitle: "Building or migrating an independent wiki?",
+    wikisCtaDesc:
+      "Reach out to discuss independent hosting, content stewardship, or explore the open-source MediaWiki tools I maintain.",
+
+    // Tools (/tienich)
+    toolsTitle: "Utilities & Tools",
+    toolsDesc:
+      "Open-source gadgets, extensions, and utilities built to support MediaWiki communities and companion forums.",
+    toolPreviewPlaceholder: "Real screenshots coming soon",
+    toolUpcomingBadge: "In planning",
+
+    // Contact (/lienhe)
+    contactTitle: "Contact",
+    contactDesc:
+      "For inquiries, open-source collaboration, or partnership requests, reach me through the channels below.",
+    ownerName: "Vũ Minh Nguyên",
+    ownerRole: "Project Lead · SongNgư.xyz",
+    wikiContactTitle: "Project-specific contacts",
+    wikiContactDesc:
+      "Dedicated email addresses for individual wiki projects, support, and copyright inquiries.",
+
+    // Legal (/phaply)
+    legalTitle: "Legal",
+    legalDesc:
+      "Open-source licenses, content copyright, and privacy terms for SongNgư.xyz.",
+    legalJumpLicenses: "1. Licenses & Copyright",
+    legalJumpPrivacy: "2. Privacy Policy",
+    footerLegal: "Legal (Licenses & Privacy)",
+
+    // 404
     notFoundTitle: "Page not found",
     notFoundDesc:
       "The page you are looking for does not exist or has moved to another address.",
     notFoundBtn: "Back to home",
 
-    // Thẻ SEO theo từng trang
-    siteName: "SongNgư.xyz",
-    seoHomeTitle: "SongNgư.xyz — Connecting Vietnamese wiki projects",
+    // SEO
+    seoHomeTitle: "SongNgư.xyz — Connecting your dreams",
     seoHomeDesc:
-      "Building and connecting solutions for modern knowledge libraries: Wiki Lớp Học Mật Ngữ, Cookie Run Wiki, Custom Gameshows Wiki and the Vietnamese 100 Kanojo Wiki.",
-    seoLicenseTitle: "Licenses & Copyright",
-    seoLicenseDesc:
-      "Creative Commons licensing for the wiki projects and the MIT licence covering the SongNgư.xyz source code.",
+      "Building and connecting solutions for modern knowledge libraries: Wiki Lớp Học Mật Ngữ, Cookie Run Wiki, Custom Gameshows Wiki, Vietnamese Hyakkano Wiki and MediaWiki tools.",
+    seoWikisTitle: "Wiki Projects",
+    seoWikisDesc:
+      "Independent community wiki projects operated or partnered on by SongNgư.xyz.",
+    seoToolsTitle: "Utilities & Tools",
+    seoToolsDesc:
+      "Open-source MediaWiki and Flarum utilities by SongNgư.xyz: TACP, Log In With MediaWiki, and Wizz.",
+    seoLegalTitle: "Legal",
+    seoLegalDesc:
+      "Creative Commons licensing for wiki projects, MIT source license, and Cloudflare Workers privacy policy for SongNgư.xyz.",
     seoContactTitle: "Contact",
     seoContactDesc:
-      "How to reach SongNgư.xyz by email, Discord, Facebook and Twitter, plus the dedicated address for each wiki project.",
-    seoNotFoundTitle: "Page not found"
+      "How to reach SongNgư.xyz by email, Discord, Facebook, Twitter, Wikipedia and Miraheze, plus dedicated wiki project emails.",
+    seoNotFoundTitle: "Page not found",
   },
 };

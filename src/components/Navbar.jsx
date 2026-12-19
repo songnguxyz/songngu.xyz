@@ -1,23 +1,67 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useLanguage } from "../hooks/useLanguage";
-import { MenuIcon, MoonIcon, SunIcon } from "./icons";
+import { MenuIcon, MonitorIcon, MoonIcon, SunIcon } from "./icons";
 
-const DESKTOP_LINK =
-  "text-sm font-semibold leading-6 text-slate-900 dark:text-white hover:text-mxp-pink dark:hover:text-mxp-mint transition-colors rounded-sm focus-ring-offset";
+function navLinkClass({ isActive }) {
+  return `relative inline-flex items-center min-h-[44px] px-0.5 text-[16px] font-medium no-underline transition-colors duration-150 ${
+    isActive
+      ? "font-semibold text-(--sn-ink) after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-1.5 after:h-0.5 after:bg-sn-jade"
+      : "text-(--sn-muted) hover:text-(--sn-ink)"
+  }`;
+}
 
-const MOBILE_LINK =
-  "text-base font-semibold text-slate-900 dark:text-white hover:text-mxp-pink dark:hover:text-mxp-mint transition-colors p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 focus-ring";
+function ThemeToggle({ themePref, setThemePref, t, compact = false }) {
+  const options = [
+    { id: "system", label: t.themeSystem, icon: <MonitorIcon /> },
+    { id: "light", label: t.themeLight, icon: <SunIcon /> },
+    { id: "dark", label: t.themeDark, icon: <MoonIcon /> },
+  ];
 
-const MOBILE_BUTTON =
-  "flex-1 flex justify-center text-slate-600 dark:text-slate-300 hover:text-mxp-pink dark:hover:text-mxp-mint transition-colors p-3 rounded-xl bg-slate-100 dark:bg-slate-800/50 focus-ring";
+  return (
+    <div
+      role="group"
+      aria-label={t.themeGroupLabel}
+      className="inline-flex items-center p-0.5 rounded-[4px] border gap-0.5"
+      style={{
+        backgroundColor: "var(--sn-surface-sub)",
+        borderColor: "var(--sn-border)",
+      }}
+    >
+      {options.map((opt) => {
+        const active = themePref === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => setThemePref(opt.id)}
+            aria-pressed={active}
+            aria-label={opt.label}
+            title={opt.label}
+            className={`min-h-[36px] min-w-[36px] px-2.5 inline-flex items-center justify-center gap-1.5 rounded-[3px] text-[14px] font-medium cursor-pointer transition-[background-color,color] duration-150 ${
+              active
+                ? "bg-(--sn-bg) text-(--sn-ink) shadow-[0_1px_2px_rgba(0,0,0,0.14)]"
+                : "bg-transparent text-(--sn-muted) hover:text-(--sn-ink)"
+            }`}
+          >
+            {opt.icon}
+            {!compact && opt.id === "system" && (
+              <span className="hidden lg:inline">{opt.label}</span>
+            )}
+            {compact && <span>{opt.label}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
-function Navbar({ darkMode, toggleDarkMode }) {
+function Navbar({ themePref, setThemePref }) {
   const { lang, t, toggleLang } = useLanguage();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const closeMenu = () => setIsMobileMenuOpen(false);
 
-  // Đóng menu di động bằng phím Esc.
+  // Đóng menu di động bằng phím Escape
   useEffect(() => {
     if (!isMobileMenuOpen) return undefined;
     const onKeyDown = (e) => {
@@ -28,155 +72,153 @@ function Navbar({ darkMode, toggleDarkMode }) {
   }, [isMobileMenuOpen]);
 
   const navItems = [
-    { to: "/giayphep", label: t.navLicenses },
+    { to: "/", label: t.navHome, end: true },
+    { to: "/duan", label: t.navWikis },
+    { to: "/tienich", label: t.navTools },
     { to: "/lienhe", label: t.navContact },
   ];
 
   return (
     <>
-      {/* Phủ màu nền lên khe hở phía trên thanh điều hướng, mờ dần xuống dưới để
-          nội dung tan đi thay vì bị cắt ngang khi cuộn. */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-x-0 top-0 h-24 z-40 pointer-events-none bg-linear-to-b from-slate-50 from-20% to-transparent dark:from-mxp-ink"
-      />
-      <header className="fixed top-4 left-4 right-4 z-50 rounded-2xl bg-white/80 dark:bg-mxp-ink/80 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/50 transition-colors duration-200 font-inter">
-        <nav
-          className="flex items-center justify-between p-4 lg:px-8"
-          aria-label="Global"
-        >
-          <div className="flex lg:flex-1 items-center gap-3">
-            <Link
-              to="/"
-              onClick={closeMenu}
-              className="-m-1.5 p-1.5 flex items-center gap-2 rounded-lg focus-ring"
+      <div className="lambda-top-bar" aria-hidden="true" />
+      <header
+        className="sticky top-0 z-40 w-full border-b backdrop-blur-md"
+        style={{
+          backgroundColor: "var(--sn-nav-bg)",
+          borderColor: "var(--sn-nav-border)",
+          paddingTop: "env(safe-area-inset-top)",
+        }}
+      >
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+          <Link
+            to="/"
+            onClick={closeMenu}
+            aria-label="SongNgư.xyz"
+            className="flex items-center gap-2.5 no-underline shrink-0 rounded-[4px] py-1"
+            style={{ color: "var(--sn-ink)" }}
+          >
+            <span className="sr-only">SongNgư.xyz</span>
+            <img
+              src="/logo.svg"
+              alt=""
+              width="34"
+              height="34"
+              className="w-[34px] h-[34px] shrink-0"
+            />
+            <img
+              src="/wordmark.svg"
+              alt=""
+              width="135"
+              height="19"
+              className="h-[20px] sm:h-[22px] w-auto block dark:hidden shrink-0"
+            />
+            <img
+              src="/wordmark-dark.svg"
+              alt=""
+              width="135"
+              height="19"
+              className="h-[20px] sm:h-[22px] w-auto hidden dark:block shrink-0"
+            />
+          </Link>
+
+          <nav
+            aria-label={lang === "vi" ? "Điều hướng chính" : "Primary navigation"}
+            className="hidden md:flex items-center gap-8"
+          >
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={navLinkClass}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={t.langToggleLabel}
+              className="min-h-[38px] min-w-[42px] px-3 rounded-[4px] border text-[15px] font-semibold cursor-pointer transition-[border-color] duration-150 hover:border-sn-jade"
+              style={{
+                backgroundColor: "var(--sn-surface-sub)",
+                borderColor: "var(--sn-border)",
+                color: "var(--sn-ink)",
+              }}
             >
-              <span className="sr-only">SongNgư.xyz</span>
-              <img
-                src="/logo.svg"
-                alt=""
-                width="116"
-                height="116"
-                className="h-8 w-auto transition-all"
-              />
-              <img
-                src="/wordmark.svg"
-                alt="SongNgư.xyz"
-                width="135"
-                height="19"
-                className="h-5 w-auto block dark:invert transition-all"
-              />
-            </Link>
-          </div>
+              {lang === "vi" ? "EN" : "VI"}
+            </button>
 
-          <div className="flex items-center gap-4 md:gap-6">
-            <div className="hidden md:flex items-center gap-6">
-              <a
-                href="https://meta.songngu.xyz"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={DESKTOP_LINK}
-              >
-                {t.navProjects}
-              </a>
-              {navItems.map((item) => (
-                <Link key={item.to} to={item.to} className={DESKTOP_LINK}>
-                  {item.label}
-                </Link>
-              ))}
+            <div className="hidden sm:block">
+              <ThemeToggle
+                themePref={themePref}
+                setThemePref={setThemePref}
+                t={t}
+              />
             </div>
 
-            <div className="flex items-center gap-3 md:border-l md:border-slate-300 dark:md:border-slate-700 md:pl-6 transition-colors duration-200">
-              <button
-                type="button"
-                onClick={toggleLang}
-                className="hidden md:block text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-mxp-pink dark:hover:text-mxp-mint transition-colors shrink-0 rounded-sm focus-ring-offset"
-                aria-label={t.langToggleLabel}
-              >
-                {lang === "vi" ? "EN" : "VI"}
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleDarkMode}
-                className="hidden md:block text-slate-600 dark:text-slate-300 hover:text-mxp-pink dark:hover:text-mxp-mint transition-colors p-1 rounded-md focus-ring"
-                aria-label={darkMode ? t.themeToLight : t.themeToDark}
-                aria-pressed={darkMode}
-              >
-                {darkMode ? <SunIcon /> : <MoonIcon />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-1 text-slate-600 dark:text-slate-300 hover:text-mxp-pink dark:hover:text-mxp-mint rounded-md focus-ring"
-                aria-label={t.menuToggleLabel}
-                aria-expanded={isMobileMenuOpen}
-                aria-controls="mobile-menu"
-              >
-                <MenuIcon open={isMobileMenuOpen} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((v) => !v)}
+              aria-label={t.menuToggleLabel}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
+              className="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[4px] border cursor-pointer"
+              style={{
+                backgroundColor: "var(--sn-surface-sub)",
+                borderColor: "var(--sn-border)",
+                color: "var(--sn-ink)",
+              }}
+            >
+              <MenuIcon open={isMobileMenuOpen} />
+            </button>
           </div>
-        </nav>
+        </div>
 
         {isMobileMenuOpen && (
           <div
             id="mobile-menu"
-            className="md:hidden absolute top-full left-0 right-0 mt-2 p-4 rounded-2xl bg-white/95 dark:bg-mxp-ink/95 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl flex flex-col gap-4"
+            className="md:hidden border-t px-5 py-4"
+            style={{
+              backgroundColor: "var(--sn-bg)",
+              borderColor: "var(--sn-border)",
+            }}
           >
-            <Link to="/" onClick={closeMenu} className={MOBILE_LINK}>
-              {t.navHome}
-            </Link>
-            <a
-              href="https://meta.songngu.xyz"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMenu}
-              className={MOBILE_LINK}
+            <nav
+              aria-label={
+                lang === "vi" ? "Điều hướng di động" : "Mobile navigation"
+              }
+              className="flex flex-col gap-1"
             >
-              {t.navProjects}
-            </a>
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={closeMenu}
-                className={MOBILE_LINK}
-              >
-                {item.label}
-              </Link>
-            ))}
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={closeMenu}
+                  className={navLinkClass}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
 
-            <div className="flex items-center gap-4 border-t border-slate-200 dark:border-slate-700/50 pt-4 mt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  toggleLang();
-                  closeMenu();
-                }}
-                className={`${MOBILE_BUTTON} text-sm font-bold`}
-                aria-label={t.langToggleLabel}
-              >
-                {lang === "vi" ? "Ngôn ngữ (EN)" : "Language (VI)"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  toggleDarkMode();
-                  closeMenu();
-                }}
-                className={MOBILE_BUTTON}
-                aria-label={darkMode ? t.themeToLight : t.themeToDark}
-                aria-pressed={darkMode}
-              >
-                {darkMode ? (
-                  <SunIcon className="w-5 h-5 inline-block" />
-                ) : (
-                  <MoonIcon className="w-5 h-5 inline-block" />
-                )}
-              </button>
+            <div
+              className="mt-4 pt-4 border-t flex flex-wrap items-center justify-between gap-3"
+              style={{ borderColor: "var(--sn-border)" }}
+            >
+              <span className="text-[15px]" style={{ color: "var(--sn-muted)" }}>
+                {t.themeGroupLabel}
+              </span>
+              <ThemeToggle
+                themePref={themePref}
+                setThemePref={setThemePref}
+                t={t}
+                compact
+              />
             </div>
           </div>
         )}

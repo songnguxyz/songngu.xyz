@@ -2,24 +2,70 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem("theme");
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          var isDark =
+            pref === "dark" ||
+            (pref !== "light" &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (meta) {
+            meta.content =
+              pref === "light" || pref === "dark" ? pref : "light dark";
+          }
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.dataset.themePref =
+            pref === "light" || pref === "dark" ? pref : "system";
+        } catch (e) {
+          /* Không đọc được localStorage thì giữ mặc định theo thiết bị */
+        }
+      })();
+    </script>
 
     <title>SongNgư.xyz — Kết nối các dự án wiki tiếng Việt</title>
     <meta
       name="description"
-      content="Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại: Wiki Lớp Học Mật Ngữ, Wiki Cookie Run tiếng Việt, Custom Gameshows Wiki và Wiki 100 Bạn Gái."
+      content="Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại: Wiki Lớp Học Mật Ngữ, Wiki Cookie Run tiếng Việt, Custom Gameshows Wiki, Wiki 100 Bạn Gái và các tiện ích MediaWiki."
     />
     <link rel="canonical" href="https://songngu.xyz/" />
 
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#120a23" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0a1f" media="(prefers-color-scheme: dark)" />
 
-    <!-- Open Graph (Facebook, Zalo, Discord...) -->
+    <!-- Preload các tệp font tự lưu trữ quan trọng (không gọi CDN ngoài) -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/be-vietnam-pro-400-vietnamese.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/be-vietnam-pro-500-vietnamese.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/montserrat-vietnamese.woff2"
+      crossorigin
+    />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SongNgư.xyz" />
     <meta property="og:url" content="https://songngu.xyz/" />
-    <meta property="og:title" content="SongNgư.xyz — Kết nối ước mơ của bạn" />
+    <meta property="og:title" content="SongNgư.xyz — Cùng kết nối ước mơ của bạn" />
     <meta
       property="og:description"
       content="Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại"
@@ -32,19 +78,12 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@songnguxyz" />
-    <meta name="twitter:title" content="SongNgư.xyz — Kết nối ước mơ của bạn" />
+    <meta name="twitter:title" content="SongNgư.xyz — Cùng kết nối ước mơ của bạn" />
     <meta
       name="twitter:description"
       content="Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại"
     />
     <meta name="twitter:image" content="https://songngu.xyz/og.png" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <div id="root"></div>

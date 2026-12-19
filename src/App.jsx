@@ -1,36 +1,45 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
-import { useDarkMode } from "./hooks/useDarkMode";
 import { useLanguage } from "./hooks/useLanguage";
-import GiayPhep from "./pages/GiayPhep";
+import { useTheme } from "./hooks/useTheme";
+import DuAn from "./pages/DuAn";
 import Home from "./pages/Home";
 import KhongTimThay from "./pages/KhongTimThay";
 import LienHe from "./pages/LienHe";
+import PhapLy from "./pages/PhapLy";
+import TienIch from "./pages/TienIch";
 
 function App() {
   const { t } = useLanguage();
-  const { darkMode, toggleDarkMode } = useDarkMode();
+  const { themePref, isDark, setThemePref } = useTheme();
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-mxp-ink flex flex-col transition-colors duration-200">
+    <div
+      className="min-h-dvh flex flex-col"
+      style={{ backgroundColor: "var(--sn-bg)", color: "var(--sn-ink)" }}
+    >
       <ScrollToTop />
 
       <a
         href="#noi-dung-chinh"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-xl focus:bg-white focus:dark:bg-slate-900 focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-mxp-pink focus:shadow-xl"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-[4px] focus:px-4 focus:py-3 focus:text-[16px] focus:font-medium focus:bg-sn-purple focus:text-white focus:shadow-xl"
       >
         {t.skipToContent}
       </a>
 
-      <Navbar darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
+      <Navbar themePref={themePref} setThemePref={setThemePref} />
 
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/giayphep" element={<GiayPhep />} />
+        <Route path="/" element={<Home isDark={isDark} />} />
+        <Route path="/duan" element={<DuAn />} />
+        <Route path="/tienich" element={<TienIch />} />
         <Route path="/lienhe" element={<LienHe />} />
+        <Route path="/phaply" element={<PhapLy />} />
+        {/* Giữ đường dẫn cũ /giayphep chuyển hướng mượt sang trang Pháp lý */}
+        <Route path="/giayphep" element={<Navigate to="/phaply" replace />} />
         <Route path="*" element={<KhongTimThay />} />
       </Routes>
 

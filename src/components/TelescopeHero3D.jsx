@@ -1,0 +1,878 @@
+import React, { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { IAU_CONSTELLATIONS } from "../content/constellations";
+import { useLanguage } from "../hooks/useLanguage";
+import { PauseIcon, PlayIcon } from "./icons";
+
+function getDefaultPos(width) {
+  return width < 1024 ? { x: 0.5, y: 0.695 } : { x: 0.72, y: 0.5 };
+}
+
+function getLensRadius(W, H) {
+  if (W < 640) {
+    return Math.max(106, Math.min(130, W * 0.31));
+  }
+  return Math.max(124, Math.min(205, Math.min(W * 0.28, H * 0.3)));
+}
+
+// 240 ngôi sao nền có chiều sâu Z tạo hiệu ứng thị sai 3D thực
+const BG_STARS = Array.from({ length: 240 }, (_, i) => {
+  const s1 = Math.sin(i * 12.9898) * 43758.5453;
+  const s2 = Math.sin(i * 78.233 + 1.7) * 23421.631;
+  const s3 = Math.sin(i * 39.425 + 4.1) * 19843.123;
+  return {
+    nx: s1 - Math.floor(s1),
+    ny: s2 - Math.floor(s2),
+    z: 0.45 + (s3 - Math.floor(s3)) * 0.85,
+    r: 0.65 + ((i * 7) % 10) * 0.13,
+    phase: (i * 1.37) % 6.28,
+  };
+});
+
+const VERTEX_SHADER = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const FRAGMENT_SHADER = `
+  precision highp float;
+  varying vec2 vUv;
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform vec2 uLens;
+  uniform float uLensR;
+  uniform float uDark;
+
+  float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float amp = 0.5;
+    mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+    for (int i = 0; i < 5; i++) {
+      v += amp * noise(p);
+      p = rot * p * 2.02 + vec2(17.1, 31.7);
+      amp *= 0.5;
+    }
+    return v;
+  }
+
+  vec3 renderAtmosphere(vec2 uv, float t) {
+    vec3 darkZenith = vec3(0.022, 0.018, 0.078);
+    vec3 darkMid    = vec3(0.043, 0.039, 0.122);
+    vec3 darkHoriz  = vec3(0.098, 0.082, 0.245);
+
+    vec3 lightZenith = vec3(0.56, 0.76, 0.94);
+    vec3 lightMid    = vec3(0.82, 0.90, 0.98);
+    vec3 lightHoriz  = vec3(0.965, 0.96, 0.985);
+
+    vec3 skyDark  = mix(darkHoriz, mix(darkMid, darkZenith, smoothstep(0.35, 1.0, uv.y)), smoothstep(0.0, 0.62, uv.y));
+    vec3 skyLight = mix(lightHoriz, mix(lightMid, lightZenith, smoothstep(0.32, 1.0, uv.y)), smoothstep(0.0, 0.58, uv.y));
+    vec3 sky = mix(skyLight, skyDark, uDark);
+
+    // Mây khối 3D dọc chân trời (tinh thần Callbaba hòa bảng màu Hệ thống 2.0)
+    float horizonBand = 1.0 - smoothstep(0.0, 0.54, uv.y);
+    vec2 cloudUv = vec2((uv.x - 0.5) * (1.35 + (1.0 - uv.y) * 1.4), uv.y * 2.8);
+    float cBack  = fbm(cloudUv * 2.4 + vec2(t * 0.014, 0.0));
+    float cFront = fbm(cloudUv * 4.1 + vec2(-t * 0.022 + 3.2, 1.4));
+
+    float maskBack  = smoothstep(0.38, 0.74, cBack + horizonBand * 0.36) * smoothstep(0.52, 0.12, uv.y);
+    float maskFront = smoothstep(0.44, 0.78, cFront + horizonBand * 0.42) * smoothstep(0.38, 0.02, uv.y);
+
+    float cRim = smoothstep(0.48, 0.76, fbm(cloudUv * 4.1 + vec2(-t * 0.022 + 3.2, 1.32)));
+    float rimEdge = clamp(cFront - cRim, 0.0, 1.0) * 3.5;
+
+    vec3 darkCloudBack  = vec3(0.082, 0.072, 0.21);
+    vec3 darkCloudFront = vec3(0.135, 0.115, 0.305);
+    vec3 darkRimCol     = vec3(0.345, 0.843, 0.890);
+
+    vec3 lightCloudBack  = vec3(0.89, 0.92, 0.98);
+    vec3 lightCloudFront = vec3(0.995, 0.992, 1.0);
+    vec3 lightRimCol     = vec3(1.0, 1.0, 1.0);
+
+    sky = mix(sky, mix(lightCloudBack, darkCloudBack, uDark), maskBack * 0.78);
+    sky = mix(sky, mix(lightCloudFront, darkCloudFront, uDark), maskFront * 0.92);
+    sky += mix(lightRimCol * 0.08, darkRimCol * 0.24, uDark) * rimEdge * maskFront;
+
+    return sky;
+  }
+
+  vec3 renderDeepSpace(vec2 uv, float t) {
+    vec3 base = vec3(0.024, 0.020, 0.075);
+    float neb1 = fbm(uv * 3.2 + vec2(t * 0.006, 0.4));
+    float neb2 = fbm(uv * 5.8 - vec2(0.0, t * 0.005));
+    vec3 purpleNeb = vec3(0.369, 0.090, 0.922) * smoothstep(0.45, 0.9, neb1) * 0.22;
+    vec3 oceanNeb  = vec3(0.184, 0.588, 0.792) * smoothstep(0.50, 0.92, neb2) * 0.18;
+    return base + purpleNeb + oceanNeb;
+  }
+
+  void main() {
+    vec2 px = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
+    vec2 toLens = px - uLens;
+    float dist = length(toLens);
+    float nr = dist / max(uLensR, 1.0);
+
+    vec3 col = renderAtmosphere(vUv, uTime);
+
+    if (nr < 1.02) {
+      float inside = 1.0 - smoothstep(0.985, 1.005, nr);
+
+      // Khúc xạ cầu + tán sắc R/G/B tinh tế trong lòng thấu kính
+      vec2 dir = toLens / max(uLensR, 1.0);
+      float mag = 0.84 + 0.16 * nr * nr;
+      vec2 warpedR = uLens + dir * (mag * 0.992) * uLensR;
+      vec2 warpedG = uLens + dir * mag * uLensR;
+      vec2 warpedB = uLens + dir * (mag * 1.009) * uLensR;
+
+      vec2 uvR = vec2(warpedR.x / uRes.x, 1.0 - warpedR.y / uRes.y);
+      vec2 uvG = vec2(warpedG.x / uRes.x, 1.0 - warpedG.y / uRes.y);
+      vec2 uvB = vec2(warpedB.x / uRes.x, 1.0 - warpedB.y / uRes.y);
+
+      vec3 spaceCol;
+      spaceCol.r = renderDeepSpace(uvR, uTime).r;
+      spaceCol.g = renderDeepSpace(uvG, uTime).g;
+      spaceCol.b = renderDeepSpace(uvB, uTime).b;
+
+      float vignette = 1.0 - smoothstep(0.58, 1.0, nr) * 0.42;
+      spaceCol *= vignette;
+
+      float edgeBand = smoothstep(0.84, 0.99, nr);
+      float angle = atan(dir.y, dir.x);
+      float prism = 0.5 + 0.5 * sin(angle * 2.0 + uTime * 0.45);
+      vec3 chroma = mix(vec3(0.345, 0.843, 0.890), vec3(0.655, 0.545, 0.980), prism);
+      spaceCol += chroma * edgeBand * 0.28;
+
+      vec2 specCenter = dir - vec2(-0.36, -0.38);
+      float spec = exp(-dot(specCenter, specCenter) * 4.2) * 0.11;
+      spaceCol += vec3(0.85, 0.95, 1.0) * spec;
+
+      col = mix(col, spaceCol, inside);
+    }
+
+    float outerGlow = exp(-pow(max(nr - 1.0, 0.0) * 6.5, 2.0)) * step(0.99, nr);
+    col += vec3(0.345, 0.843, 0.890) * outerGlow * mix(0.14, 0.24, uDark);
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+function projectStar(baseX, baseY, z, lensPxX, lensPxY, lensR, W, H, insideLens) {
+  const camDx = lensPxX - W * 0.5;
+  const camDy = lensPxY - H * 0.5;
+  const parallaxFactor = (z - 1.0) * 0.18;
+  let x = baseX - camDx * parallaxFactor;
+  let y = baseY - camDy * parallaxFactor;
+
+  if (insideLens) {
+    const dx = x - lensPxX;
+    const dy = y - lensPxY;
+    const d = Math.hypot(dx, dy);
+    if (d < lensR * 1.12) {
+      const nr = Math.min(d / lensR, 1.0);
+      const mag = 1.15 - 0.11 * nr * nr;
+      x = lensPxX + dx * mag;
+      y = lensPxY + dy * mag;
+    }
+  }
+  return { x, y };
+}
+
+function getConstellationCoords(c, W, H, lensR) {
+  const isCompact = W < 1024;
+  // Tỉ lệ chòm sao bám theo khẩu độ thấu kính để luôn lọt gọn ở cả desktop và mobile
+  const ratio = c.isPrimary ? 0.52 : c.id === "canis_minor" ? 0.24 : 0.34;
+  const span = lensR * 2 * ratio;
+  const scale = span / 160.0;
+  let minX = 999;
+  let maxX = -999;
+  let minY = 999;
+  let maxY = -999;
+  for (const s of c.stars) {
+    if (s.x < minX) minX = s.x;
+    if (s.x > maxX) maxX = s.x;
+    if (s.y < minY) minY = s.y;
+    if (s.y > maxY) maxY = s.y;
+  }
+  const cxLocal = (minX + maxX) * 0.5;
+  const cyLocal = (minY + maxY) * 0.5;
+
+  let nx = c.nx;
+  let ny = c.ny;
+  if (isCompact) {
+    if (c.isPrimary) {
+      nx = 0.5;
+      ny = 0.695;
+    } else if (c.id === "canis_major") {
+      nx = 0.22;
+      ny = 0.82;
+    } else if (c.id === "canis_minor") {
+      nx = 0.82;
+      ny = 0.82;
+    }
+  }
+
+  const anchorX = nx * W;
+  const anchorY = ny * H;
+  const starScale = Math.max(0.72, Math.min(1.05, lensR / 195));
+
+  return {
+    anchorX,
+    anchorY,
+    pts: c.stars.map((s) => ({
+      ...s,
+      bx: anchorX + (s.x - cxLocal) * scale,
+      by: anchorY + (s.y - cyLocal) * scale,
+      sr: s.r * starScale,
+    })),
+  };
+}
+
+function TelescopeHero3D({ isDark, children }) {
+  const { lang, t } = useLanguage();
+  const stageRef = useRef(null);
+  const glCanvasRef = useRef(null);
+  const starCanvasRef = useRef(null);
+  const hitAreaRef = useRef(null);
+
+  const [paused, setPaused] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [dragging, setDragging] = useState(false);
+  const [hudState, setHudState] = useState({
+    lockedId: "pisces",
+    discoveredCount: 1,
+    moved: false,
+  });
+
+  const initialPos = getDefaultPos(
+    typeof window !== "undefined" ? window.innerWidth : 1280,
+  );
+  const simRef = useRef({
+    defaultX: initialPos.x,
+    defaultY: initialPos.y,
+    targetX: initialPos.x,
+    targetY: initialPos.y,
+    lensX: initialPos.x,
+    lensY: initialPos.y,
+    userMoved: false,
+    discovered: new Set(["pisces"]),
+    dragOffX: 0,
+    dragOffY: 0,
+    isDragging: false,
+    isDark,
+    paused,
+    elapsed: 0,
+  });
+
+  useEffect(() => {
+    simRef.current.isDark = isDark;
+  }, [isDark]);
+
+  useEffect(() => {
+    simRef.current.paused = paused;
+  }, [paused]);
+
+  // Vòng lặp Three.js + 3D Celestial Optics Canvas
+  useEffect(() => {
+    const stage = stageRef.current;
+    const glCanvas = glCanvasRef.current;
+    const starCanvas = starCanvasRef.current;
+    if (!stage || !glCanvas || !starCanvas) return undefined;
+
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let material = null;
+    let geometry = null;
+
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: glCanvas,
+        alpha: false,
+        antialias: false,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      scene = new THREE.Scene();
+      camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+      material = new THREE.ShaderMaterial({
+        vertexShader: VERTEX_SHADER,
+        fragmentShader: FRAGMENT_SHADER,
+        uniforms: {
+          uRes: { value: new THREE.Vector2(1, 1) },
+          uTime: { value: 0 },
+          uLens: { value: new THREE.Vector2(0, 0) },
+          uLensR: { value: 180 },
+          uDark: { value: simRef.current.isDark ? 1.0 : 0.0 },
+        },
+        depthWrite: false,
+        depthTest: false,
+      });
+
+      geometry = new THREE.PlaneGeometry(2, 2);
+      scene.add(new THREE.Mesh(geometry, material));
+    } catch {
+      renderer = null;
+    }
+
+    let rafId = 0;
+    let lastNow = performance.now();
+    let prevHudKey = "";
+
+    const renderFrame = (now) => {
+      const dt = Math.min((now - lastNow) * 0.001, 0.05);
+      lastNow = now;
+      const sim = simRef.current;
+      if (!sim.paused) {
+        sim.elapsed += dt;
+      }
+
+      const rect = stage.getBoundingClientRect();
+      const W = Math.max(1, Math.round(rect.width));
+      const H = Math.max(1, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Giảm giật khi chuyển kích thước
+      if (starCanvas.width !== Math.round(W * dpr) || starCanvas.height !== Math.round(H * dpr)) {
+        starCanvas.width = Math.round(W * dpr);
+        starCanvas.height = Math.round(H * dpr);
+        if (renderer) {
+          renderer.setSize(W, H, false);
+        }
+      }
+
+      // Đồng bộ vị trí nghỉ khi đổi kích thước ngang qua ngưỡng mobile/desktop
+      const nextDefault = getDefaultPos(W);
+      if (nextDefault.x !== sim.defaultX || nextDefault.y !== sim.defaultY) {
+        sim.defaultX = nextDefault.x;
+        sim.defaultY = nextDefault.y;
+        if (!sim.userMoved) {
+          sim.targetX = nextDefault.x;
+          sim.targetY = nextDefault.y;
+          sim.lensX = nextDefault.x;
+          sim.lensY = nextDefault.y;
+        }
+      }
+
+      const ease = sim.paused ? 1 : 0.16;
+      sim.lensX += (sim.targetX - sim.lensX) * ease;
+      sim.lensY += (sim.targetY - sim.lensY) * ease;
+
+      const lensPxX = sim.lensX * W;
+      const lensPxY = sim.lensY * H;
+      const lensR = getLensRadius(W, H);
+
+      // Đặt vùng kéo bằng transform GPU (không mutate top/left)
+      const hitEl = hitAreaRef.current;
+      if (hitEl) {
+        hitEl.style.width = `${lensR * 2}px`;
+        hitEl.style.height = `${lensR * 2}px`;
+        hitEl.style.transform = `translate3d(${lensPxX - lensR}px, ${lensPxY - lensR}px, 0)`;
+      }
+
+      // 1) Three.js WebGL Volumetric Sky + Clouds + Optical Refraction Glass
+      if (renderer && material && scene && camera) {
+        material.uniforms.uRes.value.set(W * dpr, H * dpr);
+        material.uniforms.uTime.value = sim.elapsed;
+        material.uniforms.uLens.value.set(lensPxX * dpr, lensPxY * dpr);
+        material.uniforms.uLensR.value = lensR * dpr;
+        material.uniforms.uDark.value = sim.isDark ? 1.0 : 0.0;
+        renderer.render(scene, camera);
+      }
+
+      // 2) 3D Parallax Stars, Tilted Alrescha Waves, Exact IAU Constellations & Optical Bezel
+      const ctx = starCanvas.getContext("2d");
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        // Nếu WebGL bị tắt, vẽ nền chuyển sắc dự phòng
+        if (!renderer) {
+          const fallback = ctx.createLinearGradient(0, 0, 0, H);
+          if (sim.isDark) {
+            fallback.addColorStop(0, "#060514");
+            fallback.addColorStop(0.6, "#0b0a1f");
+            fallback.addColorStop(1, "#17133a");
+          } else {
+            fallback.addColorStop(0, "#cde3f7");
+            fallback.addColorStop(0.6, "#e6effa");
+            fallback.addColorStop(1, "#f6f5fb");
+          }
+          ctx.fillStyle = fallback;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        const tSec = sim.elapsed;
+
+        // Sao nền ngoài kính ở chế độ tối
+        if (sim.isDark) {
+          for (const s of BG_STARS) {
+            const p = projectStar(s.nx * W, s.ny * H, s.z, lensPxX, lensPxY, lensR, W, H, false);
+            if (Math.hypot(p.x - lensPxX, p.y - lensPxY) < lensR) continue;
+            const tw = 0.24 + 0.22 * Math.sin(tSec * 1.4 + s.phase);
+            ctx.fillStyle = `rgba(255,255,255,${tw.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, s.r * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Khẩu độ bên trong thấu kính
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lensPxX, lensPxY, lensR - 1, 0, Math.PI * 2);
+        ctx.clip();
+
+        if (!renderer) {
+          ctx.fillStyle = "#08061a";
+          ctx.fillRect(lensPxX - lensR, lensPxY - lensR, lensR * 2, lensR * 2);
+        }
+
+        // Sao nền 3D có thị sai bên trong kính
+        for (const s of BG_STARS) {
+          const p = projectStar(s.nx * W, s.ny * H, s.z, lensPxX, lensPxY, lensR, W, H, true);
+          if (Math.hypot(p.x - lensPxX, p.y - lensPxY) > lensR + 4) continue;
+          const tw = 0.35 + 0.4 * Math.sin(tSec * 1.8 + s.phase);
+          ctx.fillStyle = `rgba(235,244,255,${tw.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, s.r * (0.7 + s.z * 0.38), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Chữ thập quang học tinh tế
+        ctx.strokeStyle = "rgba(88, 215, 227, 0.11)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(lensPxX - lensR, lensPxY);
+        ctx.lineTo(lensPxX + lensR, lensPxY);
+        ctx.moveTo(lensPxX, lensPxY - lensR);
+        ctx.lineTo(lensPxX, lensPxY + lensR);
+        ctx.stroke();
+
+        ctx.setLineDash([2, 6]);
+        ctx.beginPath();
+        ctx.arc(lensPxX, lensPxY, lensR * 0.66, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Vẽ 5 chòm sao IAU + phát hiện chòm sao gần tâm kính nhất
+        let nearest = null;
+        let nearestDist = lensR * 0.92;
+        const waveScale = lensR / 205;
+
+        for (const c of IAU_CONSTELLATIONS) {
+          const data = getConstellationCoords(c, W, H, lensR);
+          const projected = data.pts.map((pt) => ({
+            ...pt,
+            ...projectStar(pt.bx, pt.by, pt.z, lensPxX, lensPxY, lensR, W, H, true),
+          }));
+
+          const dCen = Math.hypot(data.anchorX - lensPxX, data.anchorY - lensPxY);
+          if (dCen < nearestDist) {
+            nearestDist = dCen;
+            nearest = c;
+          }
+
+          // Vòng sóng 3D nổi bật quanh nút Alrescha (Song Ngư)
+          if (c.isPrimary) {
+            const alr = projected[5];
+            const glowR = 125 * waveScale;
+            const gAlr = ctx.createRadialGradient(alr.x, alr.y, 2, alr.x, alr.y, glowR);
+            gAlr.addColorStop(0, "rgba(88, 215, 227, 0.45)");
+            gAlr.addColorStop(0.45, "rgba(47, 150, 202, 0.16)");
+            gAlr.addColorStop(1, "rgba(11, 10, 31, 0)");
+            ctx.fillStyle = gAlr;
+            ctx.beginPath();
+            ctx.arc(alr.x, alr.y, glowR, 0, Math.PI * 2);
+            ctx.fill();
+
+            const waveRadii = [34, 70, 114, 166, 226];
+            const waveColors = [
+              "rgba(88, 215, 227, 0.85)",
+              "rgba(47, 150, 202, 0.68)",
+              "rgba(94, 23, 235, 0.62)",
+              "rgba(167, 139, 250, 0.36)",
+              "rgba(88, 215, 227, 0.18)",
+            ];
+            waveRadii.forEach((baseR, idx) => {
+              const pulse = sim.paused ? 0 : Math.sin(tSec * 1.25 - idx * 0.9) * 3.5 * waveScale;
+              ctx.save();
+              ctx.translate(alr.x, alr.y);
+              ctx.rotate(-0.18 + (sim.lensX - sim.defaultX) * 0.15);
+              ctx.scale(1.0, 0.88 + (sim.lensY - sim.defaultY) * 0.12);
+              ctx.strokeStyle = waveColors[idx];
+              ctx.lineWidth = idx === 0 ? 2 : 1.4;
+              ctx.beginPath();
+              ctx.arc(0, 0, baseR * waveScale + pulse, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            });
+          }
+
+          // Đường nối chuẩn IAU
+          for (const [a, b] of c.edges) {
+            const p1 = projected[a];
+            const p2 = projected[b];
+            const isHi =
+              c.highlightEdges &&
+              c.highlightEdges.some(([u, v]) => (u === a && v === b) || (u === b && v === a));
+
+            ctx.lineCap = "round";
+            if (isHi) {
+              ctx.strokeStyle = "rgba(167, 139, 250, 0.32)";
+              ctx.lineWidth = 6.5;
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+            ctx.strokeStyle = isHi
+              ? "#A78BFA"
+              : c.isPrimary
+                ? "rgba(118, 110, 190, 0.85)"
+                : "rgba(88, 180, 224, 0.72)";
+            ctx.lineWidth = isHi ? 2.6 : 1.45;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+
+          // Các ngôi sao (chỉ gắn tên sao cho chòm Song Ngư)
+          for (const st of projected) {
+            const color = st.tint || (st.kind === "alrescha" ? "#58D7E3" : "#FFFFFF");
+            if (st.sr >= 3.2) {
+              ctx.fillStyle = "rgba(88, 215, 227, 0.2)";
+              ctx.beginPath();
+              ctx.arc(st.x - 1.3, st.y, st.sr * 2.05, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = "rgba(167, 139, 250, 0.16)";
+              ctx.beginPath();
+              ctx.arc(st.x + 1.3, st.y, st.sr * 1.95, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            if (st.kind === "alrescha") {
+              ctx.strokeStyle = "#58D7E3";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(st.x, st.y, 11.5 * Math.max(0.78, waveScale), 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.fillStyle = "#58D7E3";
+              ctx.beginPath();
+              ctx.arc(st.x, st.y, 5 * Math.max(0.82, waveScale), 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = color;
+              ctx.beginPath();
+              ctx.arc(st.x, st.y, st.sr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            if (c.isPrimary && st.label) {
+              const labelPx = W < 640 ? 11 : 12;
+              ctx.font = `500 ${labelPx}px "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif`;
+              ctx.fillStyle =
+                st.kind === "alrescha" ? "#58D7E3" : "rgba(235, 233, 252, 0.92)";
+              ctx.textAlign = st.kind === "alrescha" ? "center" : "left";
+              const ox = st.kind === "alrescha" ? 0 : 8;
+              const oy = st.kind === "alrescha" ? (W < 640 ? 20 : 24) : 4;
+              ctx.fillText(st.label, st.x + ox, st.y + oy);
+            }
+          }
+        }
+
+        // Vệt phản quang mặt kính cong
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(lensPxX, lensPxY, lensR - 14, Math.PI * 1.12, Math.PI * 1.48);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Vành thấu kính quang học
+        ctx.strokeStyle = sim.isDark
+          ? "rgba(88, 215, 227, 0.28)"
+          : "rgba(47, 150, 202, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 6]);
+        ctx.beginPath();
+        ctx.arc(lensPxX, lensPxY, lensR + 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const bezelGrad = ctx.createLinearGradient(
+          lensPxX - lensR,
+          lensPxY - lensR,
+          lensPxX + lensR,
+          lensPxY + lensR,
+        );
+        bezelGrad.addColorStop(0, "rgba(88, 215, 227, 0.9)");
+        bezelGrad.addColorStop(0.42, "rgba(255, 255, 255, 0.35)");
+        bezelGrad.addColorStop(0.75, "rgba(94, 23, 235, 0.65)");
+        bezelGrad.addColorStop(1, "rgba(88, 215, 227, 0.85)");
+
+        ctx.strokeStyle = bezelGrad;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(lensPxX, lensPxY, lensR + 7, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(88, 215, 227, 0.72)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(lensPxX, lensPxY, lensR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Vạch chia độ quanh vành kính
+        for (let deg = 0; deg < 360; deg += 15) {
+          const rad = (deg * Math.PI) / 180;
+          const major = deg % 90 === 0;
+          const mid = deg % 45 === 0;
+          const r1 = lensR + (major ? 1 : 3);
+          const r2 = lensR + (major ? 16 : mid ? 12 : 8);
+          ctx.strokeStyle = major
+            ? "rgba(88, 215, 227, 0.85)"
+            : "rgba(88, 215, 227, 0.34)";
+          ctx.lineWidth = major ? 1.6 : 1;
+          ctx.beginPath();
+          ctx.moveTo(lensPxX + Math.cos(rad) * r1, lensPxY + Math.sin(rad) * r1);
+          ctx.lineTo(lensPxX + Math.cos(rad) * r2, lensPxY + Math.sin(rad) * r2);
+          ctx.stroke();
+        }
+
+        // Cập nhật HUD chỉ khi trạng thái thực sự đổi để tránh re-render React thừa
+        if (nearest) sim.discovered.add(nearest.id);
+        const lockedId = nearest ? nearest.id : null;
+        const moved =
+          Math.hypot(sim.targetX - sim.defaultX, sim.targetY - sim.defaultY) > 0.03;
+        const nextKey = `${lockedId}|${sim.discovered.size}|${moved}`;
+        if (nextKey !== prevHudKey) {
+          prevHudKey = nextKey;
+          setHudState({
+            lockedId,
+            discoveredCount: sim.discovered.size,
+            moved,
+          });
+        }
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    rafId = requestAnimationFrame(renderFrame);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (geometry) geometry.dispose();
+      if (material) material.dispose();
+      if (renderer) renderer.dispose();
+    };
+  }, []);
+
+  const handlePointerDown = (e) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const sim = simRef.current;
+    sim.isDragging = true;
+    sim.userMoved = true;
+    sim.dragOffX = sim.targetX - (e.clientX - rect.left) / rect.width;
+    sim.dragOffY = sim.targetY - (e.clientY - rect.top) / rect.height;
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e) => {
+    const sim = simRef.current;
+    if (!sim.isDragging) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width + sim.dragOffX;
+    const ny = (e.clientY - rect.top) / rect.height + sim.dragOffY;
+    sim.targetX = Math.max(0.08, Math.min(0.92, nx));
+    sim.targetY = Math.max(0.12, Math.min(0.88, ny));
+  };
+
+  const handlePointerEnd = (e) => {
+    if (!simRef.current.isDragging) return;
+    simRef.current.isDragging = false;
+    setDragging(false);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      /* Bỏ qua nếu pointer đã được thả */
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    const sim = simRef.current;
+    const step = e.shiftKey ? 0.08 : 0.035;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      sim.userMoved = true;
+      sim.targetX = Math.max(0.08, sim.targetX - step);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      sim.userMoved = true;
+      sim.targetX = Math.min(0.92, sim.targetX + step);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      sim.userMoved = true;
+      sim.targetY = Math.max(0.12, sim.targetY - step);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      sim.userMoved = true;
+      sim.targetY = Math.min(0.88, sim.targetY + step);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      sim.userMoved = false;
+      sim.targetX = sim.defaultX;
+      sim.targetY = sim.defaultY;
+    }
+  };
+
+  const resetLens = () => {
+    const sim = simRef.current;
+    sim.userMoved = false;
+    sim.targetX = sim.defaultX;
+    sim.targetY = sim.defaultY;
+  };
+
+  const lockedConstellation = IAU_CONSTELLATIONS.find(
+    (c) => c.id === hudState.lockedId,
+  );
+  const hudLabel = lockedConstellation
+    ? lockedConstellation.name[lang]
+    : t.hudSkyFallback;
+
+  return (
+    <section
+      ref={stageRef}
+      className={`relative overflow-hidden min-h-[820px] lg:min-h-[calc(100dvh-75px)] flex items-start lg:items-center bg-(--sn-bg) ${
+        dragging ? "select-none" : ""
+      }`}
+    >
+      {/* Lớp 1: Three.js 3D Volumetric Sky + Clouds + Optical Glass Refraction */}
+      <canvas
+        ref={glCanvasRef}
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full block z-10 pointer-events-none"
+      />
+
+      {/* Lớp 2: 3D Parallax Star Dome + Alrescha 3D Waves + Exact IAU Constellations */}
+      <canvas
+        ref={starCanvasRef}
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full block z-20 pointer-events-none"
+      />
+
+      {/* Vùng kéo thả thấu kính di động (đồng bộ qua GPU transform) */}
+      <div
+        ref={hitAreaRef}
+        tabIndex={0}
+        role="application"
+        aria-label={t.lensAriaLabel}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onKeyDown={handleKeyDown}
+        className={`absolute top-0 left-0 z-25 rounded-full touch-none focus-visible:outline-2 focus-visible:outline-sn-jade ${
+          dragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
+      />
+
+      {/* Nội dung Hero bên trái */}
+      {children}
+
+      {/* Thanh HUD tối giản (không hiện tọa độ, có nút tạm dừng chuyển động & về Song Ngư) */}
+      <div className="absolute bottom-5 right-5 left-5 sm:left-auto z-30 flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pointer-events-auto">
+        <div
+          aria-live="polite"
+          className="px-3.5 py-2 rounded-[4px] border text-[15px] flex flex-wrap items-center gap-x-3 gap-y-1 backdrop-blur-md"
+          style={{
+            backgroundColor: "var(--sn-nav-bg)",
+            borderColor: "var(--sn-nav-border)",
+            color: "var(--sn-ink)",
+          }}
+        >
+          <span className="inline-flex items-center gap-2 font-medium">
+            <span
+              className="w-2 h-2 rounded-full bg-sn-jade shrink-0"
+              aria-hidden="true"
+            />
+            <span>{hudLabel}</span>
+          </span>
+          <span aria-hidden="true" style={{ color: "var(--sn-muted)" }}>
+            ·
+          </span>
+          <span style={{ color: "var(--sn-muted)" }}>{t.hudDragHint}</span>
+          <span aria-hidden="true" style={{ color: "var(--sn-muted)" }}>
+            ·
+          </span>
+          <span className="tabular-nums font-medium text-sn-sea">
+            {hudState.discoveredCount}/5
+          </span>
+        </div>
+
+        {hudState.moved && (
+          <button
+            type="button"
+            onClick={resetLens}
+            className="min-h-[40px] px-3.5 rounded-[4px] border text-[15px] font-medium cursor-pointer backdrop-blur-md transition-[border-color,background-color] duration-150"
+            style={{
+              backgroundColor: "var(--sn-nav-bg)",
+              borderColor: "#58d7e3",
+              color: "var(--sn-ink)",
+            }}
+          >
+            {t.hudReset}
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-pressed={paused}
+          aria-label={paused ? t.hudPlayMotion : t.hudPauseMotion}
+          title={paused ? t.hudPlayMotion : t.hudPauseMotion}
+          className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[4px] border cursor-pointer backdrop-blur-md transition-[border-color] duration-150"
+          style={{
+            backgroundColor: "var(--sn-nav-bg)",
+            borderColor: "var(--sn-nav-border)",
+            color: "var(--sn-ink)",
+          }}
+        >
+          {paused ? <PlayIcon /> : <PauseIcon />}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export default TelescopeHero3D;

@@ -5,37 +5,74 @@ import { useLanguage } from "../hooks/useLanguage";
 
 function Footer() {
   const { t } = useLanguage();
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="relative isolate border-t border-slate-200/60 dark:border-slate-800/60 font-inter">
-      <div className="mx-auto max-w-7xl px-6 py-12 md:flex md:items-center md:justify-between lg:px-8">
-        <div className="flex justify-center space-x-6 md:order-2">
-          {socialLinks.map((item) => {
-            const isMailto = item.href.startsWith("mailto:");
-            return (
-              <a
-                key={item.name}
-                href={item.href}
-                target={isMailto ? undefined : "_blank"}
-                rel={isMailto ? undefined : "noopener noreferrer"}
-                className="text-slate-400 dark:text-slate-500 hover:text-mxp-pink dark:hover:text-mxp-mint transition-colors duration-200 rounded-md focus-ring-offset"
-              >
-                <span className="sr-only">{item.name}</span>
-                <item.icon className="h-6 w-6" aria-hidden="true" />
-              </a>
-            );
-          })}
+    <footer
+      className="w-full border-t"
+      style={{
+        backgroundColor: "var(--sn-bg)",
+        borderColor: "var(--sn-border)",
+        paddingBottom: "env(safe-area-inset-bottom)",
+      }}
+    >
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px]"
+          style={{ color: "var(--sn-muted)" }}
+        >
+          <span
+            translate="no"
+            className="font-display font-semibold"
+            style={{ color: "var(--sn-ink)" }}
+          >
+            &copy; {year} SongNgư.xyz
+          </span>
+          <span aria-hidden="true">·</span>
+          <Link
+            to="/phaply"
+            className="sn-link font-medium"
+            style={{ color: "var(--sn-ink)" }}
+          >
+            {t.footerLegal}
+          </Link>
         </div>
 
-        <div className="mt-8 md:order-1 md:mt-0">
-          <p className="text-center text-sm leading-5 text-slate-500 dark:text-slate-400 transition-colors duration-200">
-            &copy; {new Date().getFullYear()} SongNgư.xyz ·{" "}
-            <Link
-              to="/giayphep"
-              className="underline underline-offset-4 hover:text-mxp-pink dark:hover:text-mxp-mint transition-colors rounded-sm focus-ring"
-            >
-              {t.footerLicense}
-            </Link>
-          </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <a
+            href="https://meta.songngu.xyz"
+            target="_blank"
+            rel="noopener noreferrer"
+            translate="no"
+            className="sn-link text-[16px]"
+            style={{ color: "var(--sn-muted)" }}
+          >
+            {t.navMeta}
+          </a>
+
+          <span aria-hidden="true" style={{ color: "var(--sn-border)" }}>
+            |
+          </span>
+
+          <div className="flex items-center gap-2">
+            {socialLinks.map((item) => {
+              const isMailto = item.href.startsWith("mailto:");
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  target={isMailto ? undefined : "_blank"}
+                  rel={isMailto ? undefined : "noopener noreferrer"}
+                  aria-label={item.name}
+                  title={item.name}
+                  className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[4px] transition-colors duration-150 hover:text-sn-purple dark:hover:text-sn-jade"
+                  style={{ color: "var(--sn-muted)" }}
+                >
+                  <item.icon className="h-5 w-5" aria-hidden="true" />
+                </a>
+              );
+            })}
+          </div>
         </div>
       </div>
     </footer>

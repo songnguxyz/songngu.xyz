@@ -1,114 +1,267 @@
+@import "./fonts.css";
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* BỘ MÀU TỪ MOODBOARD MEDIAWIKI XP */
-  --color-mxp-pink: #d81b60; /* Hồng đậm */
-  --color-mxp-purple: #8e24aa; /* Tím */
-  --color-mxp-blue: #7986cb; /* Xanh lơ (Periwinkle) */
-  --color-mxp-teal: #26a69a; /* Xanh cổ vịt (Teal) */
-  --color-mxp-mint: #a5d6a7; /* Xanh bạc hà (Mint) */
+  /* Hệ thống thiết kế 2.0 — SongNgư.xyz */
+  --color-sn-purple: #5e17eb;
+  --color-sn-purple-hover: #4b12c4;
+  --color-sn-purple-light: #a78bfa;
+  --color-sn-ocean: #034faf;
+  --color-sn-sea: #2f96ca;
+  --color-sn-jade: #58d7e3;
 
-  /* Nền chế độ tối */
-  --color-mxp-ink: #120a23; /* nền trang */
-  --color-mxp-surface: #1a0f2e; /* nền thẻ, panel */
+  --color-sn-paper: #ffffff;
+  --color-sn-mist: #f6f5fb;
+  --color-sn-ink: #1a1733;
+  --color-sn-muted: #5b6378;
+  --color-sn-border: #e4e2ef;
 
-  /* Màu nhận diện Independent Wiki Federation */
-  --color-iwf-navy: #1c355e;
-  --color-iwf-deep: #0f1f38;
+  --color-sn-night: #0b0a1f;
+  --color-sn-night-card: #15132e;
+  --color-sn-night-elev: #1d1a3d;
+  --color-sn-night-border: #2a2650;
+  --color-sn-night-muted: #b7b4cc;
 
-  /* Ghi đè màu primary mặc định thành màu Hồng của MXP */
-  --color-primary: var(--color-mxp-pink);
-
-  /* Định nghĩa font chữ */
-  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Playfair Display", ui-serif, Georgia, serif;
-
-  /* Hoạt ảnh nền hero */
-  --animate-drift: drift 12s linear infinite;
-  --animate-orbit: orbit 180s linear infinite;
-  --animate-sweep: sweep 5s ease-in-out infinite;
-  --animate-swap: swap 24s ease-in-out infinite;
-
-  @keyframes orbit {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  /* Dải sáng đi từ trên xuống trong 3 giây đầu, nghỉ 2 giây */
-  @keyframes sweep {
-    0% {
-      mask-position: 0 -50%;
-    }
-    60%,
-    100% {
-      mask-position: 0 150%;
-    }
-  }
-
-  /* Hiện 10 giây, mờ dần, ẩn 10 giây; lớp thứ hai lệch nửa chu kỳ để hai bên thay phiên */
-  @keyframes swap {
-    0%,
-    42%,
-    100% {
-      opacity: 1;
-    }
-    50%,
-    92% {
-      opacity: 0;
-    }
-  }
-
-  @keyframes drift {
-    to {
-      background-position: 28px 28px;
-    }
-  }
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Montserrat", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Viền focus dùng chung. `focus-ring-offset` cho nút/thẻ nằm trên nền trang,
-   `focus-ring` cho link trong dòng văn bản. */
-@utility focus-ring {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-mxp-pink dark:focus-visible:ring-mxp-mint;
+:root {
+  color-scheme: light dark;
+
+  --sn-bg: #ffffff;
+  --sn-surface: #ffffff;
+  --sn-surface-sub: #f6f5fb;
+  --sn-ink: #1a1733;
+  --sn-muted: #5b6378;
+  --sn-border: #d9d6e8;
+  --sn-grid-line: rgba(26, 23, 51, 0.055);
+  --sn-nav-bg: rgba(255, 255, 255, 0.88);
+  --sn-nav-border: rgba(26, 23, 51, 0.1);
+  --sn-focus: #5e17eb;
+
+  --sn-hero-ink: #1a1733;
+  --sn-hero-muted: #2d354f;
+  --sn-hero-badge-bg: #1a1733;
+  --sn-hero-badge-fg: #ffffff;
+  --sn-hero-outline-border: rgba(26, 23, 51, 0.36);
+  --sn-hero-outline-bg: rgba(255, 255, 255, 0.72);
+  --sn-hero-outline-hover: #ffffff;
 }
 
-/* Hình học viền focus nhưng chưa có màu ring — dùng khi màu do brand quyết định. */
-@utility focus-outline {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ring-offset-slate-50 dark:ring-offset-mxp-ink;
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+html.dark {
+  color-scheme: dark;
+
+  --sn-bg: #0b0a1f;
+  --sn-surface: #15132e;
+  --sn-surface-sub: #1c193b;
+  --sn-ink: #ffffff;
+  --sn-muted: #b7b4cc;
+  --sn-border: #2a2650;
+  --sn-grid-line: rgba(255, 255, 255, 0.045);
+  --sn-nav-bg: rgba(11, 10, 31, 0.84);
+  --sn-nav-border: rgba(255, 255, 255, 0.1);
+  --sn-focus: #58d7e3;
+
+  --sn-hero-ink: #ffffff;
+  --sn-hero-muted: #d2cee6;
+  --sn-hero-badge-bg: #ffffff;
+  --sn-hero-badge-fg: #0b0a1f;
+  --sn-hero-outline-border: rgba(255, 255, 255, 0.36);
+  --sn-hero-outline-bg: rgba(11, 10, 31, 0.54);
+  --sn-hero-outline-hover: rgba(255, 255, 255, 0.12);
 }
 
-@utility focus-ring-offset {
-  @apply focus-outline focus-visible:ring-mxp-pink dark:focus-visible:ring-mxp-mint;
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 html {
-  /* Thanh cuộn, ô nhập liệu... đổi theo chế độ sáng/tối */
-  color-scheme: light;
   scroll-behavior: smooth;
-  /* Chừa chỗ cho thanh điều hướng cố định khi cuộn tới neo (#projects) */
-  scroll-padding-top: 7rem;
+  scroll-padding-top: 5.5rem;
+  background-color: var(--sn-bg);
+  color: var(--sn-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  accent-color: #5e17eb;
+  -webkit-tap-highlight-color: rgba(94, 23, 235, 0.18);
 }
 
-html.dark {
-  color-scheme: dark;
+body {
+  margin: 0;
+  background-color: var(--sn-bg);
+  color: var(--sn-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-wrap: balance;
+  scroll-margin-top: 6rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sn-focus);
+  outline-offset: 2px;
+}
+
+/* Thanh mảnh phía trên cùng kiểu Lambda */
+.lambda-top-bar {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #5e17eb 0%, #2f96ca 65%, #58d7e3 100%);
+}
+
+/* Nền lưới kiến trúc mờ cho các trang con (IRWA spirit) */
+.grid-canvas {
+  background-color: var(--sn-bg);
+  background-image:
+    linear-gradient(to right, var(--sn-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sn-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Liên kết gạch chân chuẩn Hệ thống 2.0 */
+.sn-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+.sn-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Nút chính tím sắc gọn */
+.sn-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 4px;
+  background-color: #5e17eb;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid #5e17eb;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+.sn-btn-primary:hover {
+  background-color: #4b12c4;
+  border-color: #4b12c4;
+  transform: translateY(-1px);
+}
+html.dark .sn-btn-primary:hover {
+  background-color: #7130f5;
+  border-color: #7130f5;
+}
+.sn-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.sn-btn-secondary-hero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 4px;
+  background-color: var(--sn-hero-outline-bg);
+  color: var(--sn-hero-ink);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1.5px solid var(--sn-hero-outline-border);
+  cursor: pointer;
+  touch-action: manipulation;
+  backdrop-filter: blur(8px);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+.sn-btn-secondary-hero:hover {
+  background-color: var(--sn-hero-outline-hover);
+  border-color: var(--sn-hero-ink);
+  transform: translateY(-1px);
+}
+
+/* Chữ khối nổi kiểu Lambda ở Hero */
+.lambda-highlight {
+  display: inline-block;
+  background-color: var(--sn-hero-badge-bg);
+  color: var(--sn-hero-badge-fg);
+  padding: 0.04em 0.22em 0.1em;
+  line-height: 1.08;
+}
+
+/* Modal chi tiết dự án (native <dialog>, overscroll-behavior: contain) */
+dialog.irwa-modal {
+  max-width: min(820px, calc(100vw - 2rem));
+  width: 100%;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid var(--sn-border);
+  background-color: var(--sn-surface);
+  color: var(--sn-ink);
+  box-shadow: 0 24px 64px rgba(6, 5, 20, 0.55);
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+dialog.irwa-modal::backdrop {
+  background-color: rgba(6, 5, 20, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+/* Hàng logo Liên minh chạy chậm (có nút tạm dừng theo AGENTS.md) */
+@keyframes logo-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 24px;
+  animation: logo-marquee 28s linear infinite;
+}
+.marquee-wrap:hover .marquee-track,
+.marquee-wrap[data-paused="true"] .marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-}
-
-/* Tiêu đề dùng font riêng, tách khỏi Montserrat của thân bài */
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
+  .marquee-track {
+    animation: none !important;
+  }
+  .sn-btn-primary,
+  .sn-btn-secondary-hero {
+    transition: none !important;
+  }
 }
