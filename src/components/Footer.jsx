@@ -30,11 +30,19 @@ function Footer() {
           </span>
           <span aria-hidden="true">·</span>
           <Link
-            to="/phaply"
+            to="/giayphep"
             className="sn-link font-medium"
             style={{ color: "var(--sn-ink)" }}
           >
-            {t.footerLegal}
+            {t.footerLicenses}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link
+            to="/riengtu"
+            className="sn-link font-medium"
+            style={{ color: "var(--sn-ink)" }}
+          >
+            {t.footerPrivacy}
           </Link>
         </div>
 

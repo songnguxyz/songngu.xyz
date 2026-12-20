@@ -6,10 +6,11 @@ import ScrollToTop from "./components/ScrollToTop";
 import { useLanguage } from "./hooks/useLanguage";
 import { useTheme } from "./hooks/useTheme";
 import DuAn from "./pages/DuAn";
+import GiayPhep from "./pages/GiayPhep";
 import Home from "./pages/Home";
 import KhongTimThay from "./pages/KhongTimThay";
 import LienHe from "./pages/LienHe";
-import PhapLy from "./pages/PhapLy";
+import RiengTu from "./pages/RiengTu";
 import TienIch from "./pages/TienIch";
 
 function App() {
@@ -37,9 +38,10 @@ function App() {
         <Route path="/duan" element={<DuAn />} />
         <Route path="/tienich" element={<TienIch />} />
         <Route path="/lienhe" element={<LienHe />} />
-        <Route path="/phaply" element={<PhapLy />} />
-        {/* Giữ đường dẫn cũ /giayphep chuyển hướng mượt sang trang Pháp lý */}
-        <Route path="/giayphep" element={<Navigate to="/phaply" replace />} />
+        <Route path="/giayphep" element={<GiayPhep />} />
+        <Route path="/riengtu" element={<RiengTu />} />
+        {/* Chuyển hướng đường dẫn gộp cũ /phaply sang /giayphep */}
+        <Route path="/phaply" element={<Navigate to="/giayphep" replace />} />
         <Route path="*" element={<KhongTimThay />} />
       </Routes>
 

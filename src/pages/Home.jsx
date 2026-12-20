@@ -6,11 +6,13 @@ import { usePageMeta } from "../hooks/usePageMeta";
 
 const TelescopeHero3D = lazy(() => import("../components/TelescopeHero3D"));
 
-function HeroContent({ t }) {
+function HeroContent({ t, decorative = false }) {
+  const HeadingTag = decorative ? "div" : "h1";
+
   return (
     <div className="relative z-30 max-w-[1180px] w-full mx-auto px-5 sm:px-8 pt-9 pb-6 sm:pt-12 lg:py-16 pointer-events-none">
       <div className="max-w-[540px] flex flex-col items-start gap-4 sm:gap-6">
-        <h1
+        <HeadingTag
           className="m-0 font-display font-semibold tracking-[-0.03em]"
           style={{
             fontSize: "clamp(2.15rem, 5vw, 3.75rem)",
@@ -20,7 +22,7 @@ function HeroContent({ t }) {
         >
           <span className="block">{t.heroLine1}</span>
           <span className="lambda-highlight mt-1.5">{t.heroLine2}</span>
-        </h1>
+        </HeadingTag>
 
         <p
           className="m-0 max-w-[44ch] text-[17px] sm:text-[20px] leading-[1.6]"
@@ -30,14 +32,32 @@ function HeroContent({ t }) {
         </p>
 
         {/* Hai nút duy nhất trên Trang chủ: Cùng bắt đầu (nổi bật → Liên hệ) và Khám phá dự án (→ Dự án Wiki) */}
-        <div className="pt-1 sm:pt-2 flex flex-wrap items-center gap-3 sm:gap-4 pointer-events-auto">
-          <Link to="/lienhe" className="sn-btn-primary">
-            <span>{t.heroBtnStart}</span>
-            <ArrowRightIcon className="w-[18px] h-[18px]" />
-          </Link>
-          <Link to="/duan" className="sn-btn-secondary-hero">
-            <span>{t.heroBtnExplore}</span>
-          </Link>
+        <div
+          className={`pt-1 sm:pt-2 flex flex-wrap items-center gap-3 sm:gap-4 ${
+            decorative ? "pointer-events-none" : "pointer-events-auto"
+          }`}
+        >
+          {decorative ? (
+            <>
+              <span className="sn-btn-primary">
+                <span>{t.heroBtnStart}</span>
+                <ArrowRightIcon className="w-[18px] h-[18px]" />
+              </span>
+              <span className="sn-btn-secondary-hero">
+                <span>{t.heroBtnExplore}</span>
+              </span>
+            </>
+          ) : (
+            <>
+              <Link to="/lienhe" className="sn-btn-primary">
+                <span>{t.heroBtnStart}</span>
+                <ArrowRightIcon className="w-[18px] h-[18px]" />
+              </Link>
+              <Link to="/duan" className="sn-btn-secondary-hero">
+                <span>{t.heroBtnExplore}</span>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -57,14 +77,17 @@ function Home({ isDark }) {
             style={{
               background: isDark
                 ? "linear-gradient(180deg, #060514 0%, #0b0a1f 58%, #17133a 100%)"
-                : "linear-gradient(180deg, #cde3f7 0%, #e6effa 58%, #f6f5fb 100%)",
+                : "linear-gradient(180deg, #cde3f7 0%, #e6effa 58%, #f3f6fa 100%)",
             }}
           >
             <HeroContent t={t} />
           </section>
         }
       >
-        <TelescopeHero3D isDark={isDark}>
+        <TelescopeHero3D
+          isDark={isDark}
+          invertedOverlay={<HeroContent t={t} decorative />}
+        >
           <HeroContent t={t} />
         </TelescopeHero3D>
       </Suspense>

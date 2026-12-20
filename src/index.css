@@ -31,24 +31,24 @@
 :root {
   color-scheme: light dark;
 
-  --sn-bg: #ffffff;
-  --sn-surface: #ffffff;
-  --sn-surface-sub: #f6f5fb;
+  --sn-bg: #f3f6fa;
+  --sn-surface: #f8fafd;
+  --sn-surface-sub: #e6edf6;
   --sn-ink: #1a1733;
-  --sn-muted: #5b6378;
-  --sn-border: #d9d6e8;
+  --sn-muted: #4b556d;
+  --sn-border: #d2dce8;
   --sn-grid-line: rgba(26, 23, 51, 0.055);
-  --sn-nav-bg: rgba(255, 255, 255, 0.88);
+  --sn-nav-bg: rgba(248, 250, 253, 0.88);
   --sn-nav-border: rgba(26, 23, 51, 0.1);
   --sn-focus: #5e17eb;
 
   --sn-hero-ink: #1a1733;
   --sn-hero-muted: #2d354f;
   --sn-hero-badge-bg: #1a1733;
-  --sn-hero-badge-fg: #ffffff;
-  --sn-hero-outline-border: rgba(26, 23, 51, 0.36);
-  --sn-hero-outline-bg: rgba(255, 255, 255, 0.72);
-  --sn-hero-outline-hover: #ffffff;
+  --sn-hero-badge-fg: #f2f6fb;
+  --sn-hero-outline-border: rgba(26, 23, 51, 0.34);
+  --sn-hero-outline-bg: rgba(248, 250, 253, 0.78);
+  --sn-hero-outline-hover: #f8fafd;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]),
@@ -58,21 +58,21 @@ html.dark {
   --sn-bg: #0b0a1f;
   --sn-surface: #15132e;
   --sn-surface-sub: #1c193b;
-  --sn-ink: #ffffff;
+  --sn-ink: #f2f6fb;
   --sn-muted: #b7b4cc;
   --sn-border: #2a2650;
-  --sn-grid-line: rgba(255, 255, 255, 0.045);
+  --sn-grid-line: rgba(242, 246, 251, 0.045);
   --sn-nav-bg: rgba(11, 10, 31, 0.84);
-  --sn-nav-border: rgba(255, 255, 255, 0.1);
+  --sn-nav-border: rgba(242, 246, 251, 0.1);
   --sn-focus: #58d7e3;
 
-  --sn-hero-ink: #ffffff;
+  --sn-hero-ink: #f2f6fb;
   --sn-hero-muted: #d2cee6;
-  --sn-hero-badge-bg: #ffffff;
+  --sn-hero-badge-bg: #f2f6fb;
   --sn-hero-badge-fg: #0b0a1f;
-  --sn-hero-outline-border: rgba(255, 255, 255, 0.36);
+  --sn-hero-outline-border: rgba(242, 246, 251, 0.36);
   --sn-hero-outline-bg: rgba(11, 10, 31, 0.54);
-  --sn-hero-outline-hover: rgba(255, 255, 255, 0.12);
+  --sn-hero-outline-hover: rgba(242, 246, 251, 0.12);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -157,7 +157,7 @@ h3 {
   padding: 0 24px;
   border-radius: 4px;
   background-color: #5e17eb;
-  color: #ffffff;
+  color: #f2f6fb;
   font-size: 16px;
   font-weight: 500;
   text-decoration: none;
@@ -211,6 +211,18 @@ html.dark .sn-btn-primary:hover {
   color: var(--sn-hero-badge-fg);
   padding: 0.04em 0.22em 0.1em;
   line-height: 1.08;
+}
+
+/* Lớp chữ Hero đảo màu cắt theo đúng hình tròn khẩu độ thấu kính ở chế độ sáng */
+.hero-lens-inverted {
+  --sn-hero-ink: #f2f6fb;
+  --sn-hero-muted: #d2cee6;
+  --sn-hero-badge-bg: #f2f6fb;
+  --sn-hero-badge-fg: #0b0a1f;
+  --sn-hero-outline-border: rgba(242, 246, 251, 0.42);
+  --sn-hero-outline-bg: rgba(11, 10, 31, 0.56);
+  --sn-hero-outline-hover: rgba(242, 246, 251, 0.12);
+  clip-path: circle(var(--lens-r, 0px) at var(--lens-x, 72%) var(--lens-y, 50%));
 }
 
 /* Modal chi tiết dự án (native <dialog>, overscroll-behavior: contain) */

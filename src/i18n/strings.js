@@ -67,13 +67,17 @@ export const strings = {
     wikiContactDesc:
       "Một số wiki và nền tảng có địa chỉ hộp thư riêng dành cho hỗ trợ nội dung và bản quyền.",
 
-    // Trang Pháp lý (/phaply)
-    legalTitle: "Pháp lý",
-    legalDesc:
-      "Thông tin về giấy phép mã nguồn mở, bản quyền nội dung và điều khoản quyền riêng tư trên SongNgư.xyz.",
-    legalJumpLicenses: "1. Giấy phép và Bản quyền",
-    legalJumpPrivacy: "2. Điều khoản Quyền riêng tư",
-    footerLegal: "Pháp lý (Giấy phép & Quyền riêng tư)",
+    // Trang Giấy phép (/giayphep) & Điều khoản riêng tư (/riengtu)
+    licensesTitle: "Giấy phép và Bản quyền",
+    licensesDesc:
+      "Thông tin về giấy phép Creative Commons của các dự án wiki, mã nguồn mở MIT và bộ font thương hiệu tự lưu trữ.",
+    licensesSeePrivacy: "Xem thêm chính sách xử lý dữ liệu và lưu trữ cục bộ:",
+    privacyTitle: "Điều khoản Quyền riêng tư",
+    privacyDesc:
+      "Nguyên tắc tối giản dữ liệu, tài nguyên tự lưu trữ và hạ tầng phân phối Cloudflare Workers trên SongNgư.xyz.",
+    privacySeeLicenses: "Xem thêm điều khoản bản quyền và mã nguồn mở:",
+    footerLicenses: "Giấy phép",
+    footerPrivacy: "Quyền riêng tư",
 
     // 404
     notFoundTitle: "Không tìm thấy trang",
@@ -91,9 +95,12 @@ export const strings = {
     seoToolsTitle: "Tiện ích và Công cụ",
     seoToolsDesc:
       "Các tiện ích mã nguồn mở cho MediaWiki và Flarum của SongNgư.xyz: TACP, Log In With MediaWiki và dự án Wizz.",
-    seoLegalTitle: "Pháp lý",
-    seoLegalDesc:
-      "Giấy phép Creative Commons cho các dự án wiki, giấy phép MIT cho mã nguồn và chính sách quyền riêng tư trên Cloudflare Workers của SongNgư.xyz.",
+    seoLicensesTitle: "Giấy phép và Bản quyền",
+    seoLicensesDesc:
+      "Giấy phép Creative Commons cho các dự án wiki, giấy phép MIT cho mã nguồn và SIL OFL cho bộ chữ thương hiệu của SongNgư.xyz.",
+    seoPrivacyTitle: "Điều khoản Quyền riêng tư",
+    seoPrivacyDesc:
+      "Chính sách tối giản dữ liệu, tự lưu trữ font chữ và hạ tầng Cloudflare Workers trên SongNgư.xyz.",
     seoContactTitle: "Liên hệ",
     seoContactDesc:
       "Các kênh liên hệ của SongNgư.xyz qua email, Discord, Facebook, Twitter, Wikipedia, Miraheze cùng hộp thư riêng của từng dự án wiki.",
@@ -165,13 +172,17 @@ export const strings = {
     wikiContactDesc:
       "Dedicated email addresses for individual wiki projects, support, and copyright inquiries.",
 
-    // Legal (/phaply)
-    legalTitle: "Legal",
-    legalDesc:
-      "Open-source licenses, content copyright, and privacy terms for SongNgư.xyz.",
-    legalJumpLicenses: "1. Licenses & Copyright",
-    legalJumpPrivacy: "2. Privacy Policy",
-    footerLegal: "Legal (Licenses & Privacy)",
+    // Licenses (/giayphep) & Privacy (/riengtu)
+    licensesTitle: "Licenses & Copyright",
+    licensesDesc:
+      "Creative Commons licensing for wiki projects, MIT open-source licensing, and self-hosted brand fonts.",
+    licensesSeePrivacy: "Looking for data handling and local storage details?",
+    privacyTitle: "Privacy Policy",
+    privacyDesc:
+      "Data minimization, self-hosted assets, and Cloudflare Workers delivery terms for SongNgư.xyz.",
+    privacySeeLicenses: "Looking for content copyright and open-source licenses?",
+    footerLicenses: "Licenses",
+    footerPrivacy: "Privacy Policy",
 
     // 404
     notFoundTitle: "Page not found",
@@ -189,9 +200,12 @@ export const strings = {
     seoToolsTitle: "Utilities & Tools",
     seoToolsDesc:
       "Open-source MediaWiki and Flarum utilities by SongNgư.xyz: TACP, Log In With MediaWiki, and Wizz.",
-    seoLegalTitle: "Legal",
-    seoLegalDesc:
-      "Creative Commons licensing for wiki projects, MIT source license, and Cloudflare Workers privacy policy for SongNgư.xyz.",
+    seoLicensesTitle: "Licenses & Copyright",
+    seoLicensesDesc:
+      "Creative Commons licensing for wiki projects, MIT source license, and SIL OFL brand fonts for SongNgư.xyz.",
+    seoPrivacyTitle: "Privacy Policy",
+    seoPrivacyDesc:
+      "Data minimization, self-hosted assets, and Cloudflare Workers privacy policy for SongNgư.xyz.",
     seoContactTitle: "Contact",
     seoContactDesc:
       "How to reach SongNgư.xyz by email, Discord, Facebook, Twitter, Wikipedia and Miraheze, plus dedicated wiki project emails.",

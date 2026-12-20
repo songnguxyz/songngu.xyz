@@ -114,7 +114,7 @@ const FRAGMENT_SHADER = `
 
     vec3 lightZenith = vec3(0.56, 0.76, 0.94);
     vec3 lightMid    = vec3(0.82, 0.90, 0.98);
-    vec3 lightHoriz  = vec3(0.965, 0.96, 0.985);
+    vec3 lightHoriz  = vec3(0.953, 0.965, 0.980);
 
     vec3 skyDark  = mix(darkHoriz, mix(darkMid, darkZenith, smoothstep(0.35, 1.0, uv.y)), smoothstep(0.0, 0.62, uv.y));
     vec3 skyLight = mix(lightHoriz, mix(lightMid, lightZenith, smoothstep(0.32, 1.0, uv.y)), smoothstep(0.0, 0.58, uv.y));
@@ -279,12 +279,13 @@ function getConstellationCoords(c, W, H, lensR) {
   };
 }
 
-function TelescopeHero3D({ isDark, children }) {
+function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
   const { lang, t } = useLanguage();
   const stageRef = useRef(null);
   const glCanvasRef = useRef(null);
   const starCanvasRef = useRef(null);
   const hitAreaRef = useRef(null);
+  const invertedOverlayRef = useRef(null);
 
   const [paused, setPaused] = useState(() =>
     typeof window !== "undefined" &&
@@ -443,6 +444,14 @@ function TelescopeHero3D({ isDark, children }) {
         hitEl.style.width = `${lensR * 2}px`;
         hitEl.style.height = `${lensR * 2}px`;
         hitEl.style.transform = `translate3d(${lensPxX - lensR}px, ${lensPxY - lensR}px, 0)`;
+      }
+
+      // Đồng bộ vòng cắt clip-path đảo màu chữ khớp từng pixel với khẩu độ thấu kính
+      const invEl = invertedOverlayRef.current;
+      if (invEl) {
+        invEl.style.setProperty("--lens-x", `${lensPxX}px`);
+        invEl.style.setProperty("--lens-y", `${lensPxY}px`);
+        invEl.style.setProperty("--lens-r", `${lensR}px`);
       }
 
       // 1) Three.js WebGL Volumetric Sky + Clouds + Optical Refraction Glass
@@ -865,6 +874,17 @@ function TelescopeHero3D({ isDark, children }) {
 
       {/* Nội dung Hero bên trái */}
       {children}
+
+      {/* Lớp chữ đảo màu cắt theo hình tròn thấu kính ở chế độ sáng (aria-hidden, không chặn click) */}
+      {!isDark && invertedOverlay && (
+        <div
+          ref={invertedOverlayRef}
+          aria-hidden="true"
+          className="hero-lens-inverted absolute inset-0 z-30 flex items-start lg:items-center pointer-events-none select-none"
+        >
+          {invertedOverlay}
+        </div>
+      )}
 
       {/* Thanh HUD tối giản (không hiện tọa độ, có nút tạm dừng chuyển động & về Song Ngư) */}
       <div className="absolute bottom-5 right-5 left-5 sm:left-auto z-30 flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pointer-events-auto">
