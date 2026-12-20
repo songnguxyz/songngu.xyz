@@ -29,7 +29,34 @@ const BG_STARS = Array.from({ length: 240 }, (_, i) => {
   };
 });
 
+function createNoiseTexture() {
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  // Bộ sinh giả ngẫu nhiên xác định để tạo kết cấu nhiễu lặp liền mạch 256×256
+  let seed = 1337;
+  const nextByte = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return (seed >>> 24) & 255;
+  };
+  for (let i = 0; i < size * size; i++) {
+    const idx = i * 4;
+    data[idx] = nextByte();
+    data[idx + 1] = nextByte();
+    data[idx + 2] = 0;
+    data[idx + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 const VERTEX_SHADER = `
+  precision highp float;
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -45,32 +72,37 @@ const FRAGMENT_SHADER = `
   uniform vec2 uLens;
   uniform float uLensR;
   uniform float uDark;
+  uniform sampler2D uNoise;
 
-  float hash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
+  // Lấy mẫu nhiễu C1-smooth từ DataTexture lặp 256×256 (tránh lỗi phân mảnh FP16 trên GPU di động)
+  vec2 sampleNoise(vec2 x) {
+    vec2 i = floor(x);
+    vec2 f = fract(x);
     f = f * f * (3.0 - 2.0 * f);
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    vec2 uv = (i + f + 0.5) / 256.0;
+    return texture2D(uNoise, uv).rg;
   }
 
   float fbm(vec2 p) {
     float v = 0.0;
-    float amp = 0.5;
+    float amp = 0.52;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 5; i++) {
-      v += amp * noise(p);
-      p = rot * p * 2.02 + vec2(17.1, 31.7);
-      amp *= 0.5;
+    for (int i = 0; i < 3; i++) {
+      v += amp * sampleNoise(p).r;
+      p = rot * p * 2.03 + vec2(3.7, 5.3);
+      amp *= 0.48;
+    }
+    return v;
+  }
+
+  float fbmSpace(vec2 p) {
+    float v = 0.0;
+    float amp = 0.56;
+    mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+    for (int i = 0; i < 2; i++) {
+      v += amp * sampleNoise(p).g;
+      p = rot * p * 2.05 + vec2(4.1, 2.9);
+      amp *= 0.44;
     }
     return v;
   }
@@ -88,17 +120,24 @@ const FRAGMENT_SHADER = `
     vec3 skyLight = mix(lightHoriz, mix(lightMid, lightZenith, smoothstep(0.32, 1.0, uv.y)), smoothstep(0.0, 0.58, uv.y));
     vec3 sky = mix(skyLight, skyDark, uDark);
 
-    // Mây khối 3D dọc chân trời (tinh thần Callbaba hòa bảng màu Hệ thống 2.0)
+    // Mây khối 3D chuẩn tỉ lệ khung hình (không bị ép dẹt thành mảnh dọc trên màn hình điện thoại)
+    float aspect = uRes.x / max(uRes.y, 1.0);
     float horizonBand = 1.0 - smoothstep(0.0, 0.54, uv.y);
-    vec2 cloudUv = vec2((uv.x - 0.5) * (1.35 + (1.0 - uv.y) * 1.4), uv.y * 2.8);
-    float cBack  = fbm(cloudUv * 2.4 + vec2(t * 0.014, 0.0));
-    float cFront = fbm(cloudUv * 4.1 + vec2(-t * 0.022 + 3.2, 1.4));
+    vec2 cloudUv = vec2(
+      (uv.x - 0.5) * aspect * (0.95 + (1.0 - uv.y) * 0.85),
+      uv.y * 2.2
+    );
 
-    float maskBack  = smoothstep(0.38, 0.74, cBack + horizonBand * 0.36) * smoothstep(0.52, 0.12, uv.y);
-    float maskFront = smoothstep(0.44, 0.78, cFront + horizonBand * 0.42) * smoothstep(0.38, 0.02, uv.y);
+    vec2 frontPos = cloudUv * 3.4 + vec2(-t * 0.022 + 3.2, 1.4);
+    float cBack  = fbm(cloudUv * 2.1 + vec2(t * 0.014, 0.0));
+    float cFront = fbm(frontPos);
+    float cFrontUp = fbm(frontPos + vec2(0.0, 0.16));
 
-    float cRim = smoothstep(0.48, 0.76, fbm(cloudUv * 4.1 + vec2(-t * 0.022 + 3.2, 1.32)));
-    float rimEdge = clamp(cFront - cRim, 0.0, 1.0) * 3.5;
+    float maskBack  = smoothstep(0.36, 0.72, cBack + horizonBand * 0.36) * smoothstep(0.52, 0.12, uv.y);
+    float maskFront = smoothstep(0.42, 0.76, cFront + horizonBand * 0.42) * smoothstep(0.38, 0.02, uv.y);
+
+    // Viền sáng mượt bằng hiệu hai giá trị fbm thô (tránh đứt gãy đa giác)
+    float rimEdge = smoothstep(0.0, 0.14, cFront - cFrontUp);
 
     vec3 darkCloudBack  = vec3(0.082, 0.072, 0.21);
     vec3 darkCloudFront = vec3(0.135, 0.115, 0.305);
@@ -110,17 +149,17 @@ const FRAGMENT_SHADER = `
 
     sky = mix(sky, mix(lightCloudBack, darkCloudBack, uDark), maskBack * 0.78);
     sky = mix(sky, mix(lightCloudFront, darkCloudFront, uDark), maskFront * 0.92);
-    sky += mix(lightRimCol * 0.08, darkRimCol * 0.24, uDark) * rimEdge * maskFront;
+    sky += mix(lightRimCol * 0.08, darkRimCol * 0.22, uDark) * rimEdge * maskFront;
 
     return sky;
   }
 
   vec3 renderDeepSpace(vec2 uv, float t) {
     vec3 base = vec3(0.024, 0.020, 0.075);
-    float neb1 = fbm(uv * 3.2 + vec2(t * 0.006, 0.4));
-    float neb2 = fbm(uv * 5.8 - vec2(0.0, t * 0.005));
-    vec3 purpleNeb = vec3(0.369, 0.090, 0.922) * smoothstep(0.45, 0.9, neb1) * 0.22;
-    vec3 oceanNeb  = vec3(0.184, 0.588, 0.792) * smoothstep(0.50, 0.92, neb2) * 0.18;
+    float neb1 = fbmSpace(uv * 3.2 + vec2(t * 0.006, 0.4));
+    float neb2 = fbmSpace(uv * 5.4 - vec2(0.0, t * 0.005));
+    vec3 purpleNeb = vec3(0.369, 0.090, 0.922) * smoothstep(0.42, 0.86, neb1) * 0.24;
+    vec3 oceanNeb  = vec3(0.184, 0.588, 0.792) * smoothstep(0.46, 0.88, neb2) * 0.20;
     return base + purpleNeb + oceanNeb;
   }
 
@@ -135,21 +174,16 @@ const FRAGMENT_SHADER = `
     if (nr < 1.02) {
       float inside = 1.0 - smoothstep(0.985, 1.005, nr);
 
-      // Khúc xạ cầu + tán sắc R/G/B tinh tế trong lòng thấu kính
+      // Khúc xạ cầu + tán sắc R/B nhẹ bằng 1 lần lấy mẫu phụ để tối ưu GPU di động
       vec2 dir = toLens / max(uLensR, 1.0);
       float mag = 0.84 + 0.16 * nr * nr;
-      vec2 warpedR = uLens + dir * (mag * 0.992) * uLensR;
       vec2 warpedG = uLens + dir * mag * uLensR;
-      vec2 warpedB = uLens + dir * (mag * 1.009) * uLensR;
-
-      vec2 uvR = vec2(warpedR.x / uRes.x, 1.0 - warpedR.y / uRes.y);
       vec2 uvG = vec2(warpedG.x / uRes.x, 1.0 - warpedG.y / uRes.y);
-      vec2 uvB = vec2(warpedB.x / uRes.x, 1.0 - warpedB.y / uRes.y);
 
-      vec3 spaceCol;
-      spaceCol.r = renderDeepSpace(uvR, uTime).r;
-      spaceCol.g = renderDeepSpace(uvG, uTime).g;
-      spaceCol.b = renderDeepSpace(uvB, uTime).b;
+      vec3 spaceCol = renderDeepSpace(uvG, uTime);
+      float dispShift = sampleNoise(uvG * 4.2 + vec2(0.015, 0.0)).g - sampleNoise(uvG * 4.2 - vec2(0.015, 0.0)).g;
+      spaceCol.r += dispShift * 0.06;
+      spaceCol.b -= dispShift * 0.06;
 
       float vignette = 1.0 - smoothstep(0.58, 1.0, nr) * 0.42;
       spaceCol *= vignette;
@@ -303,6 +337,7 @@ function TelescopeHero3D({ isDark, children }) {
     let camera = null;
     let material = null;
     let geometry = null;
+    let noiseTex = null;
 
     try {
       renderer = new THREE.WebGLRenderer({
@@ -311,7 +346,7 @@ function TelescopeHero3D({ isDark, children }) {
         antialias: false,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      noiseTex = createNoiseTexture();
       scene = new THREE.Scene();
       camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
@@ -324,6 +359,7 @@ function TelescopeHero3D({ isDark, children }) {
           uLens: { value: new THREE.Vector2(0, 0) },
           uLensR: { value: 180 },
           uDark: { value: simRef.current.isDark ? 1.0 : 0.0 },
+          uNoise: { value: noiseTex },
         },
         depthWrite: false,
         depthTest: false,
@@ -338,8 +374,22 @@ function TelescopeHero3D({ isDark, children }) {
     let rafId = 0;
     let lastNow = performance.now();
     let prevHudKey = "";
+    let prevW = 0;
+    let prevH = 0;
+    let prevGlDpr = 0;
+
+    const isLowPowerHardware =
+      typeof navigator !== "undefined" &&
+      ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 4));
 
     const renderFrame = (now) => {
+      if (typeof document !== "undefined" && document.hidden) {
+        lastNow = now;
+        rafId = requestAnimationFrame(renderFrame);
+        return;
+      }
+
       const dt = Math.min((now - lastNow) * 0.001, 0.05);
       lastNow = now;
       const sim = simRef.current;
@@ -351,14 +401,19 @@ function TelescopeHero3D({ isDark, children }) {
       const W = Math.max(1, Math.round(rect.width));
       const H = Math.max(1, Math.round(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const glDpr = W < 768 || isLowPowerHardware ? 1 : Math.min(dpr, 1.5);
 
-      // Giảm giật khi chuyển kích thước
+      // Giảm giật khi chuyển kích thước; giữ starCanvas nét ở DPR đầy đủ, hạ DPR WebGL trên máy yếu
       if (starCanvas.width !== Math.round(W * dpr) || starCanvas.height !== Math.round(H * dpr)) {
         starCanvas.width = Math.round(W * dpr);
         starCanvas.height = Math.round(H * dpr);
-        if (renderer) {
-          renderer.setSize(W, H, false);
-        }
+      }
+      if (renderer && (W !== prevW || H !== prevH || glDpr !== prevGlDpr)) {
+        prevW = W;
+        prevH = H;
+        prevGlDpr = glDpr;
+        renderer.setPixelRatio(glDpr);
+        renderer.setSize(W, H, false);
       }
 
       // Đồng bộ vị trí nghỉ khi đổi kích thước ngang qua ngưỡng mobile/desktop
@@ -392,10 +447,10 @@ function TelescopeHero3D({ isDark, children }) {
 
       // 1) Three.js WebGL Volumetric Sky + Clouds + Optical Refraction Glass
       if (renderer && material && scene && camera) {
-        material.uniforms.uRes.value.set(W * dpr, H * dpr);
+        material.uniforms.uRes.value.set(W * glDpr, H * glDpr);
         material.uniforms.uTime.value = sim.elapsed;
-        material.uniforms.uLens.value.set(lensPxX * dpr, lensPxY * dpr);
-        material.uniforms.uLensR.value = lensR * dpr;
+        material.uniforms.uLens.value.set(lensPxX * glDpr, lensPxY * glDpr);
+        material.uniforms.uLensR.value = lensR * glDpr;
         material.uniforms.uDark.value = sim.isDark ? 1.0 : 0.0;
         renderer.render(scene, camera);
       }
@@ -687,6 +742,7 @@ function TelescopeHero3D({ isDark, children }) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (noiseTex) noiseTex.dispose();
       if (geometry) geometry.dispose();
       if (material) material.dispose();
       if (renderer) renderer.dispose();

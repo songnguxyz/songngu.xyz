@@ -110,14 +110,14 @@ function Navbar({ themePref, setThemePref }) {
               alt=""
               width="135"
               height="19"
-              className="h-[20px] sm:h-[22px] w-auto block dark:hidden shrink-0"
+              className="h-[20px] sm:h-[22px] w-auto block dark:hidden shrink-0 translate-y-[2px]"
             />
             <img
               src="/wordmark-dark.svg"
               alt=""
               width="135"
               height="19"
-              className="h-[20px] sm:h-[22px] w-auto hidden dark:block shrink-0"
+              className="h-[20px] sm:h-[22px] w-auto hidden dark:block shrink-0 translate-y-[2px]"
             />
           </Link>
 
