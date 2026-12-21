@@ -261,6 +261,8 @@ dialog.irwa-modal::backdrop {
   animation: logo-marquee 28s linear infinite;
 }
 .marquee-wrap:hover .marquee-track,
+.marquee-wrap:focus-within .marquee-track,
+.marquee-wrap:active .marquee-track,
 .marquee-wrap[data-paused="true"] .marquee-track {
   animation-play-state: paused;
 }

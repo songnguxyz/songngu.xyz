@@ -4,17 +4,15 @@ import {
   SiFacebook,
   SiGithub,
   SiGmail,
+  SiMiraheze,
+  SiWikimediafoundation,
+  SiX,
 } from "@icons-pack/react-simple-icons";
-import { MailIcon, TwitterClassic } from "../components/icons";
 
-// Icon mạng xã hội ở footer.
+// Icon mạng xã hội ở footer (dùng Simple Icons).
 export const socialLinks = [
-  { name: "Facebook", href: "https://facebook.com/songnguxyz", icon: SiFacebook },
-  {
-    name: "Twitter",
-    href: "https://twitter.com/songnguxyz",
-    icon: TwitterClassic,
-  },
+  { name: "Facebook", href: "https://facebook.com/songngu.xyz", icon: SiFacebook },
+  { name: "X", href: "https://twitter.com/songnguxyz", icon: SiX },
   { name: "GitHub", href: "https://github.com/songnguxyz", icon: SiGithub },
   { name: "Email", href: "mailto:xinchao@songngu.xyz", icon: SiGmail },
 ];
@@ -22,17 +20,25 @@ export const socialLinks = [
 // Kênh liên hệ chung, hiển thị trên trang Liên hệ.
 export const contactChannels = [
   {
-    label: "Email",
-    handle: "xinchao@songngu.xyz",
-    href: "mailto:xinchao@songngu.xyz",
-    icon: <MailIcon className="w-7 h-7" aria-hidden="true" />,
-    variant: "email",
+    label: "WikiOasis",
+    handle: "Pisces",
+    href: "https://meta.wikioasis.org/wiki/User:Pisces",
+    icon: (
+      <img
+        src="/wikioasis.png"
+        alt=""
+        width="28"
+        height="28"
+        className="w-7 h-7 object-contain"
+      />
+    ),
+    variant: "wikioasis",
   },
   {
-    label: "Twitter",
+    label: "X",
     handle: "@songnguxyz",
     href: "https://twitter.com/songnguxyz",
-    icon: <TwitterClassic className="w-7 h-7" aria-hidden="true" />,
+    icon: <SiX className="w-6 h-6" aria-hidden="true" />,
     variant: "twitter",
   },
   {
@@ -44,39 +50,23 @@ export const contactChannels = [
   },
   {
     label: "Facebook",
-    handle: "@songnguchamxyz",
-    href: "https://facebook.com/songnguchamxyz",
+    handle: "songngu.xyz",
+    href: "https://facebook.com/songngu.xyz",
     icon: <SiFacebook className="w-7 h-7" aria-hidden="true" />,
     variant: "facebook",
   },
   {
-    label: "Wikipedia",
+    label: "Wikimedia",
     handle: "Song Ngư",
     href: "https://meta.wikimedia.org/wiki/User:Song_Ng%C6%B0",
-    icon: (
-      <img
-        src="/wikipedia.svg"
-        alt=""
-        width="28"
-        height="28"
-        className="w-7 h-7 object-contain dark:invert"
-      />
-    ),
-    variant: "wikipedia",
+    icon: <SiWikimediafoundation className="w-7 h-7" aria-hidden="true" />,
+    variant: "wikimedia",
   },
   {
     label: "Miraheze",
     handle: "Pisces",
     href: "https://meta.miraheze.org/wiki/User:Pisces",
-    icon: (
-      <img
-        src="/miraheze.svg"
-        alt=""
-        width="28"
-        height="28"
-        className="w-7 h-7 object-contain"
-      />
-    ),
+    icon: <SiMiraheze className="w-7 h-7" aria-hidden="true" />,
     variant: "miraheze",
   },
 ];

@@ -5,11 +5,11 @@ import { usePageMeta } from "../hooks/usePageMeta";
 
 // Màu thương hiệu từng kênh: [sáng, tối].
 const CHANNEL_BRAND = {
-  email: ["#5e17eb", "#58d7e3"],
-  twitter: ["#0084b4", "#1da1f2"],
+  wikioasis: ["#2f96ca", "#58d7e3"],
+  twitter: ["#1a1733", "#f2f6fb"],
   discord: ["#5865f2", "#7984f5"],
   facebook: ["#1877f2", "#4c95f6"],
-  wikipedia: ["#5b6378", "#d4d2e3"],
+  wikimedia: ["#006699", "#58d7e3"],
   miraheze: ["#c49100", "#ffc200"],
 };
 

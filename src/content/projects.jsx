@@ -4,9 +4,11 @@ import {
   SiDiscord,
   SiFacebook,
   SiKofi,
+  SiMiraheze,
+  SiX,
   SiYoutube,
 } from "@icons-pack/react-simple-icons";
-import { BookIcon, TwitterClassic } from "../components/icons";
+import { BookIcon } from "../components/icons";
 
 // Các dự án wiki hiển thị trên trang Dự án Wiki (/duan).
 // Khai báo riêng theo từng ngôn ngữ vì mục Cookie Run trỏ tới hai wiki khác nhau
@@ -34,7 +36,7 @@ export const projects = {
           alliance: true,
         },
         {
-          iconUrl: "/miraheze.svg",
+          icon: <SiMiraheze className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />,
           title: "Lưu trữ bởi Miraheze",
           alliance: false,
         },
@@ -117,7 +119,7 @@ export const projects = {
       logoUrl: "/WCG.png",
       badges: [
         {
-          iconUrl: "/miraheze.svg",
+          icon: <SiMiraheze className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />,
           title: "Lưu trữ bởi Miraheze",
           alliance: false,
         },
@@ -161,7 +163,7 @@ export const projects = {
       logoUrl: "/W100.svg",
       badges: [
         {
-          iconUrl: "/miraheze.svg",
+          icon: <SiMiraheze className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />,
           title: "Lưu trữ bởi Miraheze",
           alliance: false,
         },
@@ -202,7 +204,7 @@ export const projects = {
           alliance: true,
         },
         {
-          iconUrl: "/miraheze.svg",
+          icon: <SiMiraheze className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />,
           title: "Hosted by Miraheze",
           alliance: false,
         },
@@ -263,8 +265,8 @@ export const projects = {
           url: "https://cookierun.wiki",
         },
         {
-          title: "Twitter",
-          icon: <TwitterClassic className="w-5 h-5" aria-hidden="true" />,
+          title: "X",
+          icon: <SiX className="w-5 h-5" aria-hidden="true" />,
           url: "https://twitter.com/CRWiki",
         },
         {
@@ -305,7 +307,7 @@ export const projects = {
       logoUrl: "/WCG.png",
       badges: [
         {
-          iconUrl: "/miraheze.svg",
+          icon: <SiMiraheze className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />,
           title: "Hosted by Miraheze",
           alliance: false,
         },
@@ -349,7 +351,7 @@ export const projects = {
       logoUrl: "/W100.svg",
       badges: [
         {
-          iconUrl: "/miraheze.svg",
+          icon: <SiMiraheze className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />,
           title: "Hosted by Miraheze",
           alliance: false,
         },

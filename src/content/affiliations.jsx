@@ -1,10 +1,13 @@
-// Nền tảng lưu trữ và liên minh, hiển thị ở khu "Nền tảng & Liên minh".
+import React from "react";
+import { SiMiraheze } from "@icons-pack/react-simple-icons";
+
+// Nền tảng lưu trữ và liên minh, hiển thị ở dải logo trên trang Dự án Wiki.
 export const affiliations = {
   vi: [
     {
       id: "miraheze",
       name: "Miraheze",
-      logoUrl: "/miraheze.svg",
+      icon: <SiMiraheze className="w-6 h-6 shrink-0" aria-hidden="true" />,
       description:
         "Nền tảng wiki mã nguồn mở phi lợi nhuận lâu đời, hiện lưu trữ Wiki Lớp Học Mật Ngữ cùng nhiều dự án cộng đồng khác",
     },
@@ -35,7 +38,7 @@ export const affiliations = {
     {
       id: "miraheze",
       name: "Miraheze",
-      logoUrl: "/miraheze.svg",
+      icon: <SiMiraheze className="w-6 h-6 shrink-0" aria-hidden="true" />,
       description:
         "A non-profit open-source wiki hosting platform home to Custom Gameshows Wiki and other community projects",
     },

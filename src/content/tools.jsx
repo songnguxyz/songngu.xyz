@@ -19,7 +19,7 @@ export const tools = {
   vi: [
     {
       id: "tacp",
-      name: "TACP — The Amazing Command Palette",
+      name: "The Amazing Command Palette",
       brandLogoUrl: "/tacp-logo.svg",
       brandLogoAlt: "Biểu trưng TACP",
       icon: <CommandKeyIcon className="w-6 h-6" aria-hidden="true" />,
@@ -133,7 +133,7 @@ export const tools = {
   en: [
     {
       id: "tacp",
-      name: "TACP — The Amazing Command Palette",
+      name: "The Amazing Command Palette",
       brandLogoUrl: "/tacp-logo.svg",
       brandLogoAlt: "TACP logo",
       icon: <CommandKeyIcon className="w-6 h-6" aria-hidden="true" />,

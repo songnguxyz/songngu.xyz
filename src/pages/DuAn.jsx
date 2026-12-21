@@ -1,11 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import {
-  ArrowRightIcon,
-  CloseIcon,
-  PauseIcon,
-  PlayIcon,
-} from "../components/icons";
+import { ArrowRightIcon, CloseIcon } from "../components/icons";
 import { affiliations } from "../content/affiliations";
 import { projects } from "../content/projects";
 import { useLanguage } from "../hooks/useLanguage";
@@ -15,7 +10,7 @@ function DuAn() {
   const { lang, t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const dialogRef = useRef(null);
-  const [marqueePaused, setMarqueePaused] = useState(false);
+  const [marqueeTouched, setMarqueeTouched] = useState(false);
 
   usePageMeta({
     title: `${t.seoWikisTitle} — ${t.siteName}`,
@@ -77,7 +72,7 @@ function DuAn() {
               type="button"
               onClick={() => openWiki(wiki.id)}
               style={{ background: wiki.tileBg }}
-              className="group relative flex flex-col items-center justify-between aspect-[1/1.12] p-6 rounded-[3px] border border-white/15 text-white text-center cursor-pointer overflow-hidden transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-sn-jade hover:shadow-[0_14px_32px_rgba(11,10,31,0.28)]"
+              className="group relative flex flex-col items-center justify-between aspect-[1/1.12] p-5 rounded-[3px] border border-white/15 text-white text-center cursor-pointer overflow-hidden transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-sn-jade hover:shadow-[0_14px_32px_rgba(11,10,31,0.28)]"
             >
               <span
                 translate="no"
@@ -86,13 +81,13 @@ function DuAn() {
                 {wiki.star}
               </span>
 
-              <div className="my-auto py-3 flex items-center justify-center">
+              <div className="my-auto py-2 flex items-center justify-center">
                 <img
                   src={wiki.logoUrl}
                   alt=""
-                  width="96"
-                  height="96"
-                  className="w-24 h-24 object-contain transition-transform duration-200 group-hover:scale-105"
+                  width="144"
+                  height="144"
+                  className="w-32 h-32 sm:w-36 sm:h-36 object-contain transition-transform duration-200 group-hover:scale-105"
                 />
               </div>
 
@@ -103,39 +98,17 @@ function DuAn() {
           ))}
         </div>
 
-        {/* Hàng logo Nền tảng & Liên minh tối giản (có nút tạm dừng theo AGENTS.md) */}
+        {/* Băng logo tối giản — dừng khi di chuột tới hoặc chạm vào trên điện thoại */}
         <section
           aria-label={t.allianceStripTitle}
-          className="mt-16 pt-8 border-t"
-          style={{ borderColor: "var(--sn-border)" }}
+          className="mt-14"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-            <h2
-              className="m-0 text-[16px] font-sans font-medium"
-              style={{ color: "var(--sn-muted)" }}
-            >
-              {t.allianceStripTitle}
-            </h2>
-            <button
-              type="button"
-              onClick={() => setMarqueePaused((p) => !p)}
-              aria-pressed={marqueePaused}
-              aria-label={marqueePaused ? t.alliancePlay : t.alliancePause}
-              className="min-h-[38px] px-3 inline-flex items-center gap-2 rounded-[4px] border text-[15px] font-medium cursor-pointer transition-[border-color] duration-150"
-              style={{
-                backgroundColor: "var(--sn-surface)",
-                borderColor: "var(--sn-border)",
-                color: "var(--sn-ink)",
-              }}
-            >
-              {marqueePaused ? <PlayIcon /> : <PauseIcon />}
-              <span>{marqueePaused ? t.alliancePlay : t.alliancePause}</span>
-            </button>
-          </div>
-
           <div
-            className="marquee-wrap overflow-hidden py-3 border-y"
-            data-paused={marqueePaused}
+            className="marquee-wrap overflow-hidden py-3.5 border-y"
+            data-paused={marqueeTouched}
+            onTouchStart={() => setMarqueeTouched(true)}
+            onTouchEnd={() => setMarqueeTouched(false)}
+            onTouchCancel={() => setMarqueeTouched(false)}
             style={{ borderColor: "var(--sn-border)" }}
           >
             <div className="marquee-track">
@@ -143,14 +116,18 @@ function DuAn() {
                 const isIwf = partner.id === "iwf";
                 const content = (
                   <>
-                    <img
-                      src={partner.logoUrl}
-                      alt=""
-                      width="28"
-                      height="28"
-                      loading="lazy"
-                      className="w-7 h-7 object-contain shrink-0"
-                    />
+                    {partner.icon ? (
+                      partner.icon
+                    ) : (
+                      <img
+                        src={partner.logoUrl}
+                        alt=""
+                        width="28"
+                        height="28"
+                        loading="lazy"
+                        className="w-7 h-7 object-contain shrink-0"
+                      />
+                    )}
                     <span
                       translate="no"
                       className="font-display font-semibold text-[16px] whitespace-nowrap"
@@ -270,13 +247,13 @@ function DuAn() {
                 </span>
               </div>
 
-              <div className="my-6 flex items-center justify-center">
+              <div className="my-5 flex items-center justify-center">
                 <img
                   src={activeWiki.logoUrl}
                   alt=""
-                  width="112"
-                  height="112"
-                  className="w-28 h-28 object-contain"
+                  width="160"
+                  height="160"
+                  className="w-36 h-36 sm:w-40 sm:h-40 object-contain"
                 />
               </div>
 
@@ -395,13 +372,17 @@ function DuAn() {
                             aria-hidden="true"
                           />
                         )}
-                        <img
-                          src={badge.iconUrl}
-                          alt=""
-                          width="18"
-                          height="18"
-                          className="w-[18px] h-[18px] object-contain shrink-0"
-                        />
+                        {badge.icon ? (
+                          badge.icon
+                        ) : (
+                          <img
+                            src={badge.iconUrl}
+                            alt=""
+                            width="18"
+                            height="18"
+                            className="w-[18px] h-[18px] object-contain shrink-0"
+                          />
+                        )}
                         <span>{badge.title}</span>
                       </span>
                     ))}
