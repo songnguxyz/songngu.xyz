@@ -5,14 +5,29 @@ import { useLanguage } from "../hooks/useLanguage";
 import { PauseIcon, PlayIcon } from "./icons";
 
 function getDefaultPos(width) {
-  return width < 1024 ? { x: 0.5, y: 0.695 } : { x: 0.72, y: 0.5 };
+  return width < 1024 ? { x: 0.5, y: 0.59 } : { x: 0.72, y: 0.5 };
 }
 
 function getLensRadius(W, H) {
   if (W < 640) {
-    return Math.max(106, Math.min(130, W * 0.31));
+    return Math.max(104, Math.min(126, Math.min(W * 0.31, H * 0.19)));
   }
   return Math.max(124, Math.min(205, Math.min(W * 0.28, H * 0.3)));
+}
+
+function traceOceanRing(ctx, baseR, t, idx, amp, steps = 64) {
+  for (let i = 0; i <= steps; i++) {
+    const th = (i / steps) * Math.PI * 2;
+    const w1 = Math.sin(th * 3 - t * 1.15 + idx * 1.1) * (amp * 0.55);
+    const w2 = Math.sin(th * 5 + t * 0.85 - idx * 0.7) * (amp * 0.3);
+    const w3 = Math.cos(th * 8 - t * 1.6 + idx * 1.9) * (amp * 0.15);
+    const r = baseR + w1 + w2 + w3;
+    const x = Math.cos(th) * r;
+    const y = Math.sin(th) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
 }
 
 // 240 ngôi sao nền có chiều sâu Z tạo hiệu ứng thị sai 3D thực
@@ -65,7 +80,11 @@ const VERTEX_SHADER = `
 `;
 
 const FRAGMENT_SHADER = `
-  precision highp float;
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+  #else
+    precision mediump float;
+  #endif
   varying vec2 vUv;
   uniform vec2 uRes;
   uniform float uTime;
@@ -120,36 +139,36 @@ const FRAGMENT_SHADER = `
     vec3 skyLight = mix(lightHoriz, mix(lightMid, lightZenith, smoothstep(0.32, 1.0, uv.y)), smoothstep(0.0, 0.58, uv.y));
     vec3 sky = mix(skyLight, skyDark, uDark);
 
-    // Mây khối 3D chuẩn tỉ lệ khung hình (không bị ép dẹt thành mảnh dọc trên màn hình điện thoại)
+    // Mây khối 3D dày hơn một chút, chuẩn tỉ lệ khung hình (không tăng số lần lấy mẫu GPU)
     float aspect = uRes.x / max(uRes.y, 1.0);
-    float horizonBand = 1.0 - smoothstep(0.0, 0.54, uv.y);
+    float horizonBand = 1.0 - smoothstep(0.0, 0.66, uv.y);
     vec2 cloudUv = vec2(
       (uv.x - 0.5) * aspect * (0.95 + (1.0 - uv.y) * 0.85),
-      uv.y * 2.2
+      uv.y * 2.1
     );
 
-    vec2 frontPos = cloudUv * 3.4 + vec2(-t * 0.022 + 3.2, 1.4);
-    float cBack  = fbm(cloudUv * 2.1 + vec2(t * 0.014, 0.0));
+    vec2 frontPos = cloudUv * 3.3 + vec2(-t * 0.022 + 3.2, 1.4);
+    float cBack  = fbm(cloudUv * 2.0 + vec2(t * 0.014, 0.0));
     float cFront = fbm(frontPos);
     float cFrontUp = fbm(frontPos + vec2(0.0, 0.16));
 
-    float maskBack  = smoothstep(0.36, 0.72, cBack + horizonBand * 0.36) * smoothstep(0.52, 0.12, uv.y);
-    float maskFront = smoothstep(0.42, 0.76, cFront + horizonBand * 0.42) * smoothstep(0.38, 0.02, uv.y);
+    float maskBack  = smoothstep(0.30, 0.68, cBack + horizonBand * 0.42) * smoothstep(0.66, 0.14, uv.y);
+    float maskFront = smoothstep(0.36, 0.72, cFront + horizonBand * 0.48) * smoothstep(0.48, 0.02, uv.y);
 
     // Viền sáng mượt bằng hiệu hai giá trị fbm thô (tránh đứt gãy đa giác)
     float rimEdge = smoothstep(0.0, 0.14, cFront - cFrontUp);
 
-    vec3 darkCloudBack  = vec3(0.082, 0.072, 0.21);
-    vec3 darkCloudFront = vec3(0.135, 0.115, 0.305);
+    vec3 darkCloudBack  = vec3(0.088, 0.078, 0.225);
+    vec3 darkCloudFront = vec3(0.145, 0.125, 0.325);
     vec3 darkRimCol     = vec3(0.345, 0.843, 0.890);
 
-    vec3 lightCloudBack  = vec3(0.89, 0.92, 0.98);
-    vec3 lightCloudFront = vec3(0.995, 0.992, 1.0);
+    vec3 lightCloudBack  = vec3(0.90, 0.93, 0.985);
+    vec3 lightCloudFront = vec3(0.992, 0.994, 1.0);
     vec3 lightRimCol     = vec3(1.0, 1.0, 1.0);
 
-    sky = mix(sky, mix(lightCloudBack, darkCloudBack, uDark), maskBack * 0.78);
-    sky = mix(sky, mix(lightCloudFront, darkCloudFront, uDark), maskFront * 0.92);
-    sky += mix(lightRimCol * 0.08, darkRimCol * 0.22, uDark) * rimEdge * maskFront;
+    sky = mix(sky, mix(lightCloudBack, darkCloudBack, uDark), maskBack * 0.84);
+    sky = mix(sky, mix(lightCloudFront, darkCloudFront, uDark), maskFront * 0.94);
+    sky += mix(lightRimCol * 0.09, darkRimCol * 0.24, uDark) * rimEdge * maskFront;
 
     return sky;
   }
@@ -253,7 +272,7 @@ function getConstellationCoords(c, W, H, lensR) {
   if (isCompact) {
     if (c.isPrimary) {
       nx = 0.5;
-      ny = 0.695;
+      ny = 0.59;
     } else if (c.id === "canis_major") {
       nx = 0.22;
       ny = 0.82;
@@ -340,12 +359,18 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
     let geometry = null;
     let noiseTex = null;
 
+    const handleContextLost = (e) => {
+      e.preventDefault();
+      renderer = null;
+    };
+    glCanvas.addEventListener("webglcontextlost", handleContextLost, false);
+
     try {
       renderer = new THREE.WebGLRenderer({
         canvas: glCanvas,
         alpha: false,
         antialias: false,
-        powerPreference: "high-performance",
+        powerPreference: "default",
       });
       noiseTex = createNoiseTexture();
       scene = new THREE.Scene();
@@ -446,12 +471,12 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
         hitEl.style.transform = `translate3d(${lensPxX - lensR}px, ${lensPxY - lensR}px, 0)`;
       }
 
-      // Đồng bộ vòng cắt clip-path đảo màu chữ khớp từng pixel với khẩu độ thấu kính
+      // Đồng bộ vòng cắt clip-path đảo màu chữ khớp từng pixel (tương thích cả Safari WebKit & Firefox)
       const invEl = invertedOverlayRef.current;
       if (invEl) {
-        invEl.style.setProperty("--lens-x", `${lensPxX}px`);
-        invEl.style.setProperty("--lens-y", `${lensPxY}px`);
-        invEl.style.setProperty("--lens-r", `${lensR}px`);
+        const clipVal = `circle(${lensR}px at ${lensPxX}px ${lensPxY}px)`;
+        invEl.style.clipPath = clipVal;
+        invEl.style.webkitClipPath = clipVal;
       }
 
       // 1) Three.js WebGL Volumetric Sky + Clouds + Optical Refraction Glass
@@ -557,7 +582,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
             nearest = c;
           }
 
-          // Vòng sóng 3D nổi bật quanh nút Alrescha (Song Ngư)
+          // Vòng sóng biển hữu cơ + gợn lan tỏa quanh nút Alrescha (Cách 4 — Kết hợp)
           if (c.isPrimary) {
             const alr = projected[5];
             const glowR = 125 * waveScale;
@@ -578,19 +603,46 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
               "rgba(167, 139, 250, 0.36)",
               "rgba(88, 215, 227, 0.18)",
             ];
+
+            ctx.save();
+            ctx.translate(alr.x, alr.y);
+            ctx.rotate(-0.18 + (sim.lensX - sim.defaultX) * 0.15);
+            ctx.scale(1.0, 0.88 + (sim.lensY - sim.defaultY) * 0.12);
+
             waveRadii.forEach((baseR, idx) => {
-              const pulse = sim.paused ? 0 : Math.sin(tSec * 1.25 - idx * 0.9) * 3.5 * waveScale;
-              ctx.save();
-              ctx.translate(alr.x, alr.y);
-              ctx.rotate(-0.18 + (sim.lensX - sim.defaultX) * 0.15);
-              ctx.scale(1.0, 0.88 + (sim.lensY - sim.defaultY) * 0.12);
-              ctx.strokeStyle = waveColors[idx];
-              ctx.lineWidth = idx === 0 ? 2 : 1.4;
+              const r = baseR * waveScale;
+              const amp = (2.6 + idx * 1.45) * waveScale;
               ctx.beginPath();
-              ctx.arc(0, 0, baseR * waveScale + pulse, 0, Math.PI * 2);
+              traceOceanRing(ctx, r, tSec, idx, amp);
+              ctx.strokeStyle = waveColors[idx];
+              ctx.lineWidth = idx === 0 ? 2 : 1.45;
               ctx.stroke();
-              ctx.restore();
+
+              // Vệt sáng mảnh trên 3 vòng sóng trong cùng
+              if (idx < 3) {
+                ctx.beginPath();
+                traceOceanRing(ctx, r - 2.2 * waveScale, tSec + 0.35, idx + 2, amp * 0.7);
+                ctx.strokeStyle = "rgba(210, 248, 255, 0.2)";
+                ctx.lineWidth = 0.85;
+                ctx.stroke();
+              }
             });
+
+            // 2 gợn sóng mảnh lan tỏa đều từ Alrescha ra mép kính
+            const maxRippleR = 240 * waveScale;
+            for (let i = 0; i < 2; i++) {
+              const phase = (tSec * 0.16 + i * 0.5) % 1;
+              const r = 16 * waveScale + Math.pow(phase, 0.86) * maxRippleR;
+              const fade = Math.sin(phase * Math.PI) * 0.52;
+              const amp = (2 + phase * 6) * waveScale;
+              ctx.beginPath();
+              traceOceanRing(ctx, r, tSec * 1.15, i * 3.1 + 5, amp);
+              ctx.strokeStyle = `rgba(88, 215, 227, ${fade.toFixed(3)})`;
+              ctx.lineWidth = 1.35;
+              ctx.stroke();
+            }
+
+            ctx.restore();
           }
 
           // Đường nối chuẩn IAU
@@ -751,6 +803,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      glCanvas.removeEventListener("webglcontextlost", handleContextLost);
       if (noiseTex) noiseTex.dispose();
       if (geometry) geometry.dispose();
       if (material) material.dispose();
@@ -768,7 +821,11 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
     sim.dragOffX = sim.targetX - (e.clientX - rect.left) / rect.width;
     sim.dragOffY = sim.targetY - (e.clientY - rect.top) / rect.height;
     setDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* Một số phiên bản iOS Safari từ chối pointer capture với touch tổng hợp */
+    }
   };
 
   const handlePointerMove = (e) => {
@@ -838,7 +895,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
   return (
     <section
       ref={stageRef}
-      className={`relative overflow-hidden min-h-[820px] lg:min-h-[calc(100dvh-75px)] flex items-start lg:items-center bg-(--sn-bg) ${
+      className={`relative overflow-hidden min-h-[680px] sm:min-h-[760px] lg:min-h-[calc(100dvh-75px)] flex items-start lg:items-center bg-(--sn-bg) ${
         dragging ? "select-none" : ""
       }`}
     >
@@ -887,10 +944,10 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
       )}
 
       {/* Thanh HUD tối giản (không hiện tọa độ, có nút tạm dừng chuyển động & về Song Ngư) */}
-      <div className="absolute bottom-5 right-5 left-5 sm:left-auto z-30 flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pointer-events-auto">
+      <div className="absolute bottom-4 sm:bottom-5 right-4 sm:right-5 left-4 sm:left-auto z-30 flex flex-nowrap items-center justify-between sm:justify-end gap-2 sm:gap-2.5 pointer-events-auto">
         <div
           aria-live="polite"
-          className="px-3.5 py-2 rounded-[4px] border text-[15px] flex flex-wrap items-center gap-x-3 gap-y-1 backdrop-blur-md"
+          className="min-w-0 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-[4px] border text-[13px] sm:text-[15px] flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 backdrop-blur-md"
           style={{
             backgroundColor: "var(--sn-nav-bg)",
             borderColor: "var(--sn-nav-border)",
@@ -920,7 +977,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
           <button
             type="button"
             onClick={resetLens}
-            className="min-h-[40px] px-3.5 rounded-[4px] border text-[15px] font-medium cursor-pointer backdrop-blur-md transition-[border-color,background-color] duration-150"
+            className="shrink-0 min-h-[40px] px-3 sm:px-3.5 rounded-[4px] border text-[13px] sm:text-[15px] font-medium cursor-pointer backdrop-blur-md transition-[border-color,background-color] duration-150"
             style={{
               backgroundColor: "var(--sn-nav-bg)",
               borderColor: "#58d7e3",
@@ -937,7 +994,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
           aria-pressed={paused}
           aria-label={paused ? t.hudPlayMotion : t.hudPauseMotion}
           title={paused ? t.hudPlayMotion : t.hudPauseMotion}
-          className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[4px] border cursor-pointer backdrop-blur-md transition-[border-color] duration-150"
+          className="shrink-0 min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[4px] border cursor-pointer backdrop-blur-md transition-[border-color] duration-150"
           style={{
             backgroundColor: "var(--sn-nav-bg)",
             borderColor: "var(--sn-nav-border)",

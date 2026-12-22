@@ -102,6 +102,8 @@ body {
   color: var(--sn-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis-weight: none;
   touch-action: manipulation;
 }
 
@@ -140,6 +142,7 @@ h3 {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1.5px;
+  text-decoration-color: currentColor;
   text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
   transition: color 150ms ease, text-decoration-color 150ms ease;
 }
@@ -195,6 +198,7 @@ html.dark .sn-btn-primary:hover {
   border: 1.5px solid var(--sn-hero-outline-border);
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
@@ -202,6 +206,16 @@ html.dark .sn-btn-primary:hover {
   background-color: var(--sn-hero-outline-hover);
   border-color: var(--sn-hero-ink);
   transform: translateY(-1px);
+}
+
+@media (max-width: 440px) {
+  .sn-btn-primary,
+  .sn-btn-secondary-hero {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+    gap: 8px;
+  }
 }
 
 /* Chữ khối nổi kiểu Lambda ở Hero */
@@ -222,13 +236,16 @@ html.dark .sn-btn-primary:hover {
   --sn-hero-outline-border: rgba(242, 246, 251, 0.42);
   --sn-hero-outline-bg: rgba(11, 10, 31, 0.56);
   --sn-hero-outline-hover: rgba(242, 246, 251, 0.12);
+  -webkit-clip-path: circle(var(--lens-r, 0px) at var(--lens-x, 72%) var(--lens-y, 50%));
   clip-path: circle(var(--lens-r, 0px) at var(--lens-x, 72%) var(--lens-y, 50%));
+  will-change: clip-path;
 }
 
 /* Modal chi tiết dự án (native <dialog>, overscroll-behavior: contain) */
 dialog.irwa-modal {
   max-width: min(820px, calc(100vw - 2rem));
   width: 100%;
+  max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
   margin: auto;
   padding: 0;
@@ -242,22 +259,24 @@ dialog.irwa-modal {
 }
 dialog.irwa-modal::backdrop {
   background-color: rgba(6, 5, 20, 0.72);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
-/* Hàng logo Liên minh chạy chậm (có nút tạm dừng theo AGENTS.md) */
+/* Hàng logo Liên minh chạy chậm (tạm dừng khi trỏ chuột hoặc chạm) */
 @keyframes logo-marquee {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 .marquee-track {
   display: flex;
   width: max-content;
   gap: 24px;
+  will-change: transform;
   animation: logo-marquee 28s linear infinite;
 }
 .marquee-wrap:hover .marquee-track,

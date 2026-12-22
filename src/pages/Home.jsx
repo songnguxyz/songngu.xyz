@@ -10,12 +10,12 @@ function HeroContent({ t, decorative = false }) {
   const HeadingTag = decorative ? "div" : "h1";
 
   return (
-    <div className="relative z-30 max-w-[1180px] w-full mx-auto px-5 sm:px-8 pt-9 pb-6 sm:pt-12 lg:py-16 pointer-events-none">
-      <div className="max-w-[540px] flex flex-col items-start gap-4 sm:gap-6">
+    <div className="relative z-30 max-w-[1180px] w-full mx-auto px-5 sm:px-8 pt-6 pb-4 sm:pt-10 lg:py-16 pointer-events-none">
+      <div className="max-w-[540px] flex flex-col items-start gap-3.5 sm:gap-6">
         <HeadingTag
           className="m-0 font-display font-semibold tracking-[-0.03em]"
           style={{
-            fontSize: "clamp(2.15rem, 5vw, 3.75rem)",
+            fontSize: "clamp(2.05rem, 5vw, 3.75rem)",
             lineHeight: 1.08,
             color: "var(--sn-hero-ink)",
           }}
@@ -25,7 +25,7 @@ function HeroContent({ t, decorative = false }) {
         </HeadingTag>
 
         <p
-          className="m-0 max-w-[44ch] text-[17px] sm:text-[20px] leading-[1.6]"
+          className="m-0 max-w-[44ch] text-[16px] sm:text-[20px] leading-[1.58]"
           style={{ color: "var(--sn-hero-muted)" }}
         >
           {t.heroDesc}
@@ -33,7 +33,7 @@ function HeroContent({ t, decorative = false }) {
 
         {/* Hai nút duy nhất trên Trang chủ: Cùng bắt đầu (nổi bật → Liên hệ) và Khám phá dự án (→ Dự án Wiki) */}
         <div
-          className={`pt-1 sm:pt-2 flex flex-wrap items-center gap-3 sm:gap-4 ${
+          className={`pt-0.5 sm:pt-2 flex flex-wrap items-center gap-2.5 sm:gap-4 ${
             decorative ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >
@@ -73,7 +73,7 @@ function Home({ isDark }) {
       <Suspense
         fallback={
           <section
-            className="relative overflow-hidden min-h-[820px] lg:min-h-[calc(100dvh-75px)] flex items-start lg:items-center"
+            className="relative overflow-hidden min-h-[680px] sm:min-h-[760px] lg:min-h-[calc(100dvh-75px)] flex items-start lg:items-center"
             style={{
               background: isDark
                 ? "linear-gradient(180deg, #060514 0%, #0b0a1f 58%, #17133a 100%)"
