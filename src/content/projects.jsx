@@ -56,7 +56,7 @@ export const projects = {
     {
       id: "cookierun",
       star: "γ Psc",
-      name: "Wiki Cookie Run tiếng Việt",
+      name: "Wiki Cookie Run",
       domain: "vi.cookierun.wiki",
       url: "https://vi.cookierun.wiki",
       tileBg: "linear-gradient(155deg, #034faf 0%, #1a3a7c 100%)",
@@ -94,7 +94,7 @@ export const projects = {
     {
       id: "gameshows",
       star: "ω Psc",
-      name: "Custom Gameshows Wiki",
+      name: "CG Wiki",
       domain: "cg.songngu.xyz",
       url: "https://cg.songngu.xyz",
       tileBg: "linear-gradient(155deg, #17143d 0%, #0b0a1f 100%)",
@@ -132,7 +132,7 @@ export const projects = {
     {
       id: "hyakkano",
       star: "ο Psc",
-      name: "Wiki 100 Bạn Gái tiếng Việt",
+      name: "Wiki 100 Bạn Gái",
       domain: "100bangai.songngu.xyz",
       url: "https://100bangai.songngu.xyz",
       tileBg: "linear-gradient(155deg, #226699 0%, #123c69 100%)",
@@ -297,7 +297,7 @@ export const projects = {
     {
       id: "hyakkano",
       star: "ο Psc",
-      name: "Vietnamese Hyakkano Wiki",
+      name: "Hyakkano Wiki",
       domain: "100bangai.songngu.xyz",
       url: "https://100bangai.songngu.xyz",
       tileBg: "linear-gradient(155deg, #226699 0%, #123c69 100%)",
