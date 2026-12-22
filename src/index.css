@@ -220,11 +220,13 @@ html.dark .sn-btn-primary:hover {
 
 /* Chữ khối nổi kiểu Lambda ở Hero */
 .lambda-highlight {
-  display: inline-block;
+  display: inline;
   background-color: var(--sn-hero-badge-bg);
   color: var(--sn-hero-badge-fg);
-  padding: 0.04em 0.22em 0.1em;
-  line-height: 1.08;
+  padding: 0.04em 0.22em 0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  line-height: 1.24;
 }
 
 /* Lớp chữ Hero đảo màu cắt theo đúng hình tròn khẩu độ thấu kính ở chế độ sáng */

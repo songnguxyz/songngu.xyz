@@ -89,12 +89,12 @@ function Navbar({ themePref, setThemePref }) {
           paddingTop: "env(safe-area-inset-top)",
         }}
       >
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+        <div className="max-w-[1180px] mx-auto px-3.5 sm:px-8 h-[72px] flex items-center justify-between gap-2 sm:gap-4">
           <Link
             to="/"
             onClick={closeMenu}
             aria-label="SongNgư.xyz"
-            className="flex items-center gap-2.5 no-underline shrink-0 rounded-[4px] py-1"
+            className="flex items-center gap-2 sm:gap-2.5 no-underline shrink-0 rounded-[4px] py-1"
             style={{ color: "var(--sn-ink)" }}
           >
             <span className="sr-only">SongNgư.xyz</span>
@@ -103,21 +103,21 @@ function Navbar({ themePref, setThemePref }) {
               alt=""
               width="34"
               height="34"
-              className="w-[34px] h-[34px] shrink-0"
+              className="w-[30px] h-[30px] sm:w-[34px] sm:h-[34px] shrink-0"
             />
             <img
               src="/wordmark.svg"
               alt=""
               width="135"
               height="19"
-              className="h-[20px] sm:h-[22px] w-auto block dark:hidden shrink-0 translate-y-[2px]"
+              className="h-[17px] sm:h-[22px] w-auto block dark:hidden shrink-0 translate-y-[2px]"
             />
             <img
               src="/wordmark-dark.svg"
               alt=""
               width="135"
               height="19"
-              className="h-[20px] sm:h-[22px] w-auto hidden dark:block shrink-0 translate-y-[2px]"
+              className="h-[17px] sm:h-[22px] w-auto hidden dark:block shrink-0 translate-y-[2px]"
             />
           </Link>
 

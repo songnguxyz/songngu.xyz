@@ -248,7 +248,7 @@ function projectStar(baseX, baseY, z, lensPxX, lensPxY, lensR, W, H, insideLens)
   return { x, y };
 }
 
-function getConstellationCoords(c, W, H, lensR) {
+function getConstellationCoords(c, W, H, lensR, primaryCompactY = 0.62) {
   const isCompact = W < 1024;
   // Tỉ lệ chòm sao bám theo khẩu độ thấu kính để luôn lọt gọn ở cả desktop và mobile
   const ratio = c.isPrimary ? 0.52 : c.id === "canis_minor" ? 0.24 : 0.34;
@@ -272,13 +272,13 @@ function getConstellationCoords(c, W, H, lensR) {
   if (isCompact) {
     if (c.isPrimary) {
       nx = 0.5;
-      ny = 0.59;
+      ny = primaryCompactY;
     } else if (c.id === "canis_major") {
       nx = 0.22;
-      ny = 0.82;
+      ny = Math.min(0.88, primaryCompactY + 0.16);
     } else if (c.id === "canis_minor") {
       nx = 0.82;
-      ny = 0.82;
+      ny = Math.min(0.88, primaryCompactY + 0.16);
     }
   }
 
@@ -305,6 +305,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
   const starCanvasRef = useRef(null);
   const hitAreaRef = useRef(null);
   const invertedOverlayRef = useRef(null);
+  const hudRef = useRef(null);
 
   const [paused, setPaused] = useState(() =>
     typeof window !== "undefined" &&
@@ -442,9 +443,31 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
         renderer.setSize(W, H, false);
       }
 
-      // Đồng bộ vị trí nghỉ khi đổi kích thước ngang qua ngưỡng mobile/desktop
-      const nextDefault = getDefaultPos(W);
-      if (nextDefault.x !== sim.defaultX || nextDefault.y !== sim.defaultY) {
+      // Tính vị trí nghỉ an toàn giữa khối CTA và thanh HUD ở màn hình hẹp để không bao giờ đè chữ/nút
+      let nextDefault = getDefaultPos(W);
+      let lensR = getLensRadius(W, H);
+      if (W < 1024) {
+        const contentEl = stage.querySelector("[data-hero-content]");
+        const hudEl = hudRef.current;
+        if (contentEl) {
+          const cRect = contentEl.getBoundingClientRect();
+          const hRect = hudEl ? hudEl.getBoundingClientRect() : null;
+          const safeTop = cRect.bottom - rect.top + 18;
+          const safeBottom = hRect ? hRect.top - rect.top - 18 : H - 72;
+          const safeSpan = Math.max(176, safeBottom - safeTop);
+          const safeMidY = safeTop + safeSpan * 0.5;
+          nextDefault = {
+            x: 0.5,
+            y: Math.max(0.45, Math.min(0.84, safeMidY / H)),
+          };
+          lensR = Math.min(lensR, Math.max(82, Math.floor(safeSpan * 0.42)));
+        }
+      }
+
+      if (
+        Math.abs(nextDefault.x - sim.defaultX) > 0.002 ||
+        Math.abs(nextDefault.y - sim.defaultY) > 0.002
+      ) {
         sim.defaultX = nextDefault.x;
         sim.defaultY = nextDefault.y;
         if (!sim.userMoved) {
@@ -461,7 +484,6 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
 
       const lensPxX = sim.lensX * W;
       const lensPxY = sim.lensY * H;
-      const lensR = getLensRadius(W, H);
 
       // Đặt vùng kéo bằng transform GPU (không mutate top/left)
       const hitEl = hitAreaRef.current;
@@ -570,7 +592,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
         const waveScale = lensR / 205;
 
         for (const c of IAU_CONSTELLATIONS) {
-          const data = getConstellationCoords(c, W, H, lensR);
+          const data = getConstellationCoords(c, W, H, lensR, sim.defaultY);
           const projected = data.pts.map((pt) => ({
             ...pt,
             ...projectStar(pt.bx, pt.by, pt.z, lensPxX, lensPxY, lensR, W, H, true),
@@ -944,31 +966,43 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
       )}
 
       {/* Thanh HUD tối giản (không hiện tọa độ, có nút tạm dừng chuyển động & về Song Ngư) */}
-      <div className="absolute bottom-4 sm:bottom-5 right-4 sm:right-5 left-4 sm:left-auto z-30 flex flex-nowrap items-center justify-between sm:justify-end gap-2 sm:gap-2.5 pointer-events-auto">
+      <div
+        ref={hudRef}
+        className="absolute bottom-4 sm:bottom-5 right-4 sm:right-5 left-4 sm:left-auto z-30 flex flex-nowrap items-center justify-between sm:justify-end gap-2 sm:gap-2.5 pointer-events-auto"
+      >
         <div
           aria-live="polite"
-          className="min-w-0 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-[4px] border text-[13px] sm:text-[15px] flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 backdrop-blur-md"
+          className="min-w-0 min-h-[40px] flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-[4px] border text-[13px] sm:text-[15px] flex items-center gap-x-2 sm:gap-x-3 backdrop-blur-md"
           style={{
             backgroundColor: "var(--sn-nav-bg)",
             borderColor: "var(--sn-nav-border)",
             color: "var(--sn-ink)",
           }}
         >
-          <span className="inline-flex items-center gap-2 font-medium">
+          <span className="inline-flex items-center gap-2 font-medium truncate">
             <span
               className="w-2 h-2 rounded-full bg-sn-jade shrink-0"
               aria-hidden="true"
             />
-            <span>{hudLabel}</span>
+            <span className="truncate">{hudLabel}</span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="hidden sm:inline"
+            style={{ color: "var(--sn-muted)" }}
+          >
+            ·
+          </span>
+          <span
+            className="hidden sm:inline"
+            style={{ color: "var(--sn-muted)" }}
+          >
+            {t.hudDragHint}
           </span>
           <span aria-hidden="true" style={{ color: "var(--sn-muted)" }}>
             ·
           </span>
-          <span style={{ color: "var(--sn-muted)" }}>{t.hudDragHint}</span>
-          <span aria-hidden="true" style={{ color: "var(--sn-muted)" }}>
-            ·
-          </span>
-          <span className="tabular-nums font-medium text-sn-sea">
+          <span className="tabular-nums font-medium text-sn-sea shrink-0">
             {hudState.discoveredCount}/5
           </span>
         </div>

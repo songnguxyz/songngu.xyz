@@ -10,18 +10,21 @@ function HeroContent({ t, decorative = false }) {
   const HeadingTag = decorative ? "div" : "h1";
 
   return (
-    <div className="relative z-30 max-w-[1180px] w-full mx-auto px-5 sm:px-8 pt-6 pb-4 sm:pt-10 lg:py-16 pointer-events-none">
-      <div className="max-w-[540px] flex flex-col items-start gap-3.5 sm:gap-6">
+    <div className="relative z-30 max-w-[1180px] w-full mx-auto px-5 sm:px-8 pt-6 pb-[320px] sm:pt-10 sm:pb-[360px] lg:py-16 pointer-events-none">
+      <div
+        data-hero-content={decorative ? undefined : ""}
+        className="max-w-[540px] flex flex-col items-start gap-3.5 sm:gap-6"
+      >
         <HeadingTag
           className="m-0 font-display font-semibold tracking-[-0.03em]"
           style={{
-            fontSize: "clamp(2.05rem, 5vw, 3.75rem)",
-            lineHeight: 1.08,
+            fontSize: "clamp(1.9rem, 5vw, 3.75rem)",
+            lineHeight: 1.12,
             color: "var(--sn-hero-ink)",
           }}
         >
-          <span className="block">{t.heroLine1}</span>
-          <span className="lambda-highlight mt-1.5">{t.heroLine2}</span>
+          <span className="block mb-1.5">{t.heroLine1}</span>
+          <span className="lambda-highlight">{t.heroLine2}</span>
         </HeadingTag>
 
         <p
