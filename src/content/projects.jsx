@@ -259,7 +259,7 @@ export const projects = {
     {
       id: "gameshows",
       star: "ω Psc",
-      name: "Custom Gameshows Wiki",
+      name: "CG Wiki",
       domain: "cg.songngu.xyz",
       url: "https://cg.songngu.xyz",
       tileBg: "linear-gradient(155deg, #17143d 0%, #0b0a1f 100%)",
