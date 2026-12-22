@@ -35,19 +35,18 @@ function RiengTu() {
           {lang === "en" ? (
             <>
               <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                <span translate="no">SongNgư.xyz</span> follows strict data
-                minimization: zero advertising, zero behavioral trackers, and
-                zero third-party analytics scripts.
+                <span translate="no">SongNgư.xyz</span> has no ads, no tracking
+                scripts, and no third-party analytics.
               </p>
 
               <div>
                 <h2 className="m-0 mb-2 font-display font-semibold text-[22px]">
-                  Self-hosted assets &amp; no third-party font CDNs
+                  Self-hosted fonts and assets
                 </h2>
                 <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                  All brand fonts, logos, and static files are served directly
-                  from this site. Your browser makes no requests to Google Fonts
-                  or external ad networks when loading pages.
+                  All fonts, logos, and static files are served directly from
+                  this site. Loading a page sends no requests to Google Fonts or
+                  external ad networks.
                 </p>
               </div>
 
@@ -56,11 +55,10 @@ function RiengTu() {
                   Local browser preferences
                 </h2>
                 <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                  This site uses <code translate="no">localStorage</code> solely
+                  This site uses <code translate="no">localStorage</code> only
                   to remember your display language (Vietnamese or English) and
-                  color theme preference (System, Light, or Dark). This
-                  information remains strictly on your device and is never
-                  transmitted to any server.
+                  color theme (System, Light, or Dark). It stays on your device
+                  and is never sent to a server.
                 </p>
               </div>
 
@@ -69,14 +67,13 @@ function RiengTu() {
                   Cloudflare Workers hosting
                 </h2>
                 <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                  This website is hosted and delivered on{" "}
+                  This site runs on{" "}
                   <strong className="text-(--sn-ink)" translate="no">
                     Cloudflare Workers
                   </strong>
-                  . When you visit, Cloudflare&apos;s edge network transiently
-                  processes standard HTTP/TLS connection metadata (such as IP
-                  address and DDoS mitigation telemetry) to deliver pages
-                  securely under the{" "}
+                  . Cloudflare&apos;s edge network briefly processes standard
+                  HTTP and TLS connection data (such as your IP address) for
+                  delivery and DDoS protection under the{" "}
                   <a
                     href="https://www.cloudflare.com/privacypolicy/"
                     target="_blank"
@@ -86,19 +83,19 @@ function RiengTu() {
                     Cloudflare Privacy Policy
                   </a>
                   . <span translate="no">SongNgư.xyz</span> does not collect or
-                  store personal visitor profiles.
+                  store visitor profiles.
                 </p>
               </div>
 
               <div>
                 <h2 className="m-0 mb-2 font-display font-semibold text-[22px]">
-                  External links &amp; contact
+                  External links and contact
                 </h2>
                 <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                  Clicking links to community wikis (Miraheze, ABXY, WikiOasis)
-                  or external services (GitHub, Discord, Facebook, Twitter)
-                  takes you to sites governed by their own privacy policies. For
-                  privacy or copyright questions, email{" "}
+                  Links to community wikis (Miraheze, ABXY, WikiOasis) or
+                  external services (GitHub, Discord, Facebook, X) lead to sites
+                  with their own privacy policies. For privacy or copyright
+                  questions, email{" "}
                   <a
                     href="mailto:xinchao@songngu.xyz"
                     translate="no"
@@ -113,20 +110,20 @@ function RiengTu() {
           ) : (
             <>
               <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                <span translate="no">SongNgư.xyz</span> tuân thủ nguyên tắc tối
-                giản dữ liệu: không quảng cáo, không mã theo dõi hành vi và
-                không sử dụng công cụ phân tích của bên thứ ba.
+                <span translate="no">SongNgư.xyz</span> không chạy quảng cáo,
+                không gắn mã theo dõi hành vi hay công cụ phân tích của bên thứ
+                ba.
               </p>
 
               <div>
                 <h2 className="m-0 mb-2 font-display font-semibold text-[22px]">
-                  Tài nguyên tự lưu trữ — không gọi font ngoài
+                  Font chữ và tài nguyên tự lưu trữ
                 </h2>
                 <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                  Toàn bộ font chữ thương hiệu, biểu tượng và tệp tĩnh đều được
-                  lưu trữ trực tiếp cùng trang web. Trình duyệt của bạn không
-                  gửi yêu cầu tới Google Fonts hay các mạng quảng cáo bên thứ ba
-                  khi tải trang.
+                  Toàn bộ font chữ thương hiệu, biểu tượng và tệp tĩnh được lưu
+                  trữ trực tiếp cùng trang web. Trình duyệt của bạn không gửi
+                  yêu cầu tới Google Fonts hay mạng quảng cáo ngoài khi tải
+                  trang.
                 </p>
               </div>
 
@@ -136,26 +133,24 @@ function RiengTu() {
                 </h2>
                 <p className="m-0" style={{ color: "var(--sn-muted)" }}>
                   Trang web chỉ dùng <code translate="no">localStorage</code> để
-                  ghi nhớ hai tùy chọn hiển thị của bạn: ngôn ngữ (Tiếng Việt /
-                  Tiếng Anh) và chế độ giao diện (Theo máy / Sáng / Tối). Thông
-                  tin này chỉ nằm trên trình duyệt của bạn và không bao giờ được
-                  gửi về máy chủ.
+                  nhớ hai tùy chọn hiển thị: ngôn ngữ (Tiếng Việt / Tiếng Anh)
+                  và giao diện (Theo máy / Sáng / Tối). Dữ liệu này nằm nguyên
+                  trên trình duyệt của bạn và không bao giờ gửi về máy chủ.
                 </p>
               </div>
 
               <div>
                 <h2 className="m-0 mb-2 font-display font-semibold text-[22px]">
-                  Hạ tầng phân phối Cloudflare Workers
+                  Hạ tầng Cloudflare Workers
                 </h2>
                 <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                  Trang web được lưu trữ và phân phối thông qua{" "}
+                  Trang web chạy trên{" "}
                   <strong className="text-(--sn-ink)" translate="no">
                     Cloudflare Workers
                   </strong>
-                  . Khi bạn truy cập, mạng biên của Cloudflare xử lý tạm thời
-                  các thông tin kết nối kỹ thuật tiêu chuẩn (như địa chỉ IP, bắt
-                  tay TLS và cơ chế phòng chống DDoS) để truyền tải trang an
-                  toàn theo{" "}
+                  . Khi bạn truy cập, mạng biên của Cloudflare xử lý tạm thời dữ
+                  liệu kết nối HTTP và TLS tiêu chuẩn (như địa chỉ IP) để truyền
+                  tải trang và chống DDoS theo{" "}
                   <a
                     href="https://www.cloudflare.com/privacypolicy/"
                     target="_blank"
@@ -165,7 +160,7 @@ function RiengTu() {
                     Chính sách quyền riêng tư của Cloudflare
                   </a>
                   . <span translate="no">SongNgư.xyz</span> không thu thập hay
-                  lưu giữ hồ sơ cá nhân của người truy cập.
+                  lưu hồ sơ cá nhân của người truy cập.
                 </p>
               </div>
 
@@ -174,11 +169,10 @@ function RiengTu() {
                   Liên kết ngoài và Liên hệ
                 </h2>
                 <p className="m-0" style={{ color: "var(--sn-muted)" }}>
-                  Khi bạn truy cập các liên kết dẫn tới dự án wiki (Miraheze,
-                  ABXY, WikiOasis) hoặc nền tảng ngoài (GitHub, Discord,
-                  Facebook, Twitter), chính sách quyền riêng tư riêng của từng
-                  nền tảng đó sẽ được áp dụng. Mọi yêu cầu về quyền riêng tư
-                  hoặc bản quyền, vui lòng gửi về{" "}
+                  Các liên kết dẫn tới dự án wiki (Miraheze, ABXY, WikiOasis)
+                  hoặc nền tảng ngoài (GitHub, Discord, Facebook, X) tuân theo
+                  chính sách quyền riêng tư riêng của từng nơi. Mọi câu hỏi về
+                  quyền riêng tư hoặc bản quyền, vui lòng gửi về{" "}
                   <a
                     href="mailto:xinchao@songngu.xyz"
                     translate="no"

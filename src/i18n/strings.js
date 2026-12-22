@@ -36,7 +36,7 @@ export const strings = {
     // Trang Dự án Wiki (/duan)
     wikisTitle: "Dự án Wiki",
     wikisDesc:
-      "Các không gian lưu trữ tri thức cộng đồng độc lập mà tôi đang vận hành hoặc đồng hành phát triển. Chọn từng dự án để xem chi tiết.",
+      "Các wiki cộng đồng độc lập tôi đang quản lý hoặc tham gia hỗ trợ. Chọn từng dự án để xem chi tiết.",
     visitSite: "Truy cập trang",
     closeModal: "Đóng hộp thoại",
     metaStarted: "Hoạt động",
@@ -48,34 +48,34 @@ export const strings = {
     alliancePlay: "Chạy băng logo",
     wikisCtaTitle: "Muốn xây dựng hoặc chuyển dịch wiki độc lập?",
     wikisCtaDesc:
-      "Trao đổi trực tiếp về hạ tầng lưu trữ, quy chuẩn nội dung hoặc khám phá các tiện ích MediaWiki tôi đang phát triển.",
+      "Nhắn tôi để trao đổi về hạ tầng lưu trữ, cách tổ chức wiki, hoặc xem các tiện ích MediaWiki tôi đang làm.",
 
     // Trang Tiện ích & Công cụ (/tienich)
     toolsTitle: "Tiện ích và Công cụ",
     toolsDesc:
-      "Các gadget, phần mở rộng và công cụ mã nguồn mở tôi xây dựng cho cộng đồng MediaWiki và diễn đàn.",
+      "Các gadget và phần mở rộng mã nguồn mở tôi viết cho MediaWiki và diễn đàn.",
     toolPreviewPlaceholder: "Hình ảnh thực tế sẽ được cập nhật",
     toolUpcomingBadge: "Đang định hình",
 
     // Trang Liên hệ (/lienhe)
     contactTitle: "Liên hệ",
     contactDesc:
-      "Mọi thắc mắc hoặc yêu cầu hợp tác về dự án wiki và tiện ích mã nguồn mở, vui lòng liên hệ qua các kênh dưới đây.",
+      "Nếu bạn có câu hỏi hoặc muốn trao đổi về các dự án wiki và mã nguồn mở, hãy nhắn tôi qua các kênh dưới đây.",
     ownerName: "Vũ Minh Nguyên",
     ownerRole: "Chủ nhiệm · SongNgư.xyz",
     wikiContactTitle: "Liên hệ theo dự án",
     wikiContactDesc:
-      "Một số wiki và nền tảng có địa chỉ hộp thư riêng dành cho hỗ trợ nội dung và bản quyền.",
+      "Một số wiki và nền tảng có hộp thư riêng cho hỗ trợ nội dung và bản quyền.",
 
     // Trang Giấy phép (/giayphep) & Điều khoản riêng tư (/riengtu)
     licensesTitle: "Giấy phép và Bản quyền",
     licensesDesc:
-      "Thông tin về giấy phép Creative Commons của các dự án wiki, mã nguồn mở MIT và bộ font thương hiệu tự lưu trữ.",
-    licensesSeePrivacy: "Xem thêm chính sách xử lý dữ liệu và lưu trữ cục bộ:",
+      "Giấy phép Creative Commons của các dự án wiki, mã nguồn mở MIT và bộ font thương hiệu tự lưu trữ.",
+    licensesSeePrivacy: "Quyền riêng tư và lưu trữ cục bộ:",
     privacyTitle: "Điều khoản Quyền riêng tư",
     privacyDesc:
-      "Nguyên tắc tối giản dữ liệu, tài nguyên tự lưu trữ và hạ tầng phân phối Cloudflare Workers trên SongNgư.xyz.",
-    privacySeeLicenses: "Xem thêm điều khoản bản quyền và mã nguồn mở:",
+      "Cách SongNgư.xyz xử lý dữ liệu, tự lưu trữ tài nguyên và phân phối qua Cloudflare Workers.",
+    privacySeeLicenses: "Bản quyền nội dung và mã nguồn mở:",
     footerLicenses: "Giấy phép",
     footerPrivacy: "Quyền riêng tư",
 
@@ -91,7 +91,7 @@ export const strings = {
       "Xây dựng và kết nối giải pháp cho các thư viện tri thức hiện đại: Wiki Lớp Học Mật Ngữ, Wiki Cookie Run tiếng Việt, Custom Gameshows Wiki, Wiki 100 Bạn Gái và các tiện ích MediaWiki.",
     seoWikisTitle: "Dự án Wiki",
     seoWikisDesc:
-      "Danh sách các dự án wiki độc lập do SongNgư.xyz vận hành hoặc đồng hành phát triển.",
+      "Danh sách các wiki độc lập tôi đang quản lý hoặc tham gia hỗ trợ tại SongNgư.xyz.",
     seoToolsTitle: "Tiện ích và Công cụ",
     seoToolsDesc:
       "Các tiện ích mã nguồn mở cho MediaWiki và Flarum của SongNgư.xyz: TACP, Log In With MediaWiki và dự án Wizz.",
@@ -100,10 +100,10 @@ export const strings = {
       "Giấy phép Creative Commons cho các dự án wiki, giấy phép MIT cho mã nguồn và SIL OFL cho bộ chữ thương hiệu của SongNgư.xyz.",
     seoPrivacyTitle: "Điều khoản Quyền riêng tư",
     seoPrivacyDesc:
-      "Chính sách tối giản dữ liệu, tự lưu trữ font chữ và hạ tầng Cloudflare Workers trên SongNgư.xyz.",
+      "Không quảng cáo, không theo dõi, font chữ tự lưu trữ và hạ tầng Cloudflare Workers trên SongNgư.xyz.",
     seoContactTitle: "Liên hệ",
     seoContactDesc:
-      "Các kênh liên hệ của SongNgư.xyz qua email, Discord, Facebook, Twitter, Wikipedia, Miraheze cùng hộp thư riêng của từng dự án wiki.",
+      "Các kênh liên hệ của SongNgư.xyz qua email, WikiOasis, X, Discord, Facebook, Wikimedia, Miraheze cùng hộp thư riêng của từng dự án wiki.",
     seoNotFoundTitle: "Không tìm thấy trang",
   },
   en: {
@@ -141,7 +141,7 @@ export const strings = {
     // Wiki Projects (/duan)
     wikisTitle: "Wiki Projects",
     wikisDesc:
-      "Independent community encyclopedias I operate or partner on. Select any wiki to inspect its details.",
+      "Independent wikis I run or help maintain. Pick one to see details.",
     visitSite: "Visit site",
     closeModal: "Close dialog",
     metaStarted: "Status",
@@ -153,34 +153,34 @@ export const strings = {
     alliancePlay: "Resume logo strip",
     wikisCtaTitle: "Building or migrating an independent wiki?",
     wikisCtaDesc:
-      "Reach out to discuss independent hosting, content stewardship, or explore the open-source MediaWiki tools I maintain.",
+      "Get in touch about independent hosting or wiki setup, or look at the MediaWiki tools I maintain.",
 
     // Tools (/tienich)
     toolsTitle: "Utilities & Tools",
     toolsDesc:
-      "Open-source gadgets, extensions, and utilities built to support MediaWiki communities and companion forums.",
+      "Open-source gadgets and extensions I build for MediaWiki sites and forums.",
     toolPreviewPlaceholder: "Real screenshots coming soon",
     toolUpcomingBadge: "In planning",
 
     // Contact (/lienhe)
     contactTitle: "Contact",
     contactDesc:
-      "For inquiries, open-source collaboration, or partnership requests, reach me through the channels below.",
+      "For questions, open-source work, or wiki collaboration, reach me through any of the links below.",
     ownerName: "Vũ Minh Nguyên",
     ownerRole: "Project Lead · SongNgư.xyz",
     wikiContactTitle: "Project-specific contacts",
     wikiContactDesc:
-      "Dedicated email addresses for individual wiki projects, support, and copyright inquiries.",
+      "Dedicated email addresses for individual wiki projects, support, and copyright questions.",
 
     // Licenses (/giayphep) & Privacy (/riengtu)
     licensesTitle: "Licenses & Copyright",
     licensesDesc:
       "Creative Commons licensing for wiki projects, MIT open-source licensing, and self-hosted brand fonts.",
-    licensesSeePrivacy: "Looking for data handling and local storage details?",
+    licensesSeePrivacy: "Privacy and local storage:",
     privacyTitle: "Privacy Policy",
     privacyDesc:
-      "Data minimization, self-hosted assets, and Cloudflare Workers delivery terms for SongNgư.xyz.",
-    privacySeeLicenses: "Looking for content copyright and open-source licenses?",
+      "How SongNgư.xyz handles data, self-hosted assets, and Cloudflare Workers delivery.",
+    privacySeeLicenses: "Content copyright and open-source licenses:",
     footerLicenses: "Licenses",
     footerPrivacy: "Privacy Policy",
 
@@ -196,19 +196,19 @@ export const strings = {
       "Building and connecting solutions for modern knowledge libraries: Wiki Lớp Học Mật Ngữ, Cookie Run Wiki, Custom Gameshows Wiki, Vietnamese Hyakkano Wiki and MediaWiki tools.",
     seoWikisTitle: "Wiki Projects",
     seoWikisDesc:
-      "Independent community wiki projects operated or partnered on by SongNgư.xyz.",
+      "Independent wikis I run or help maintain at SongNgư.xyz.",
     seoToolsTitle: "Utilities & Tools",
     seoToolsDesc:
-      "Open-source MediaWiki and Flarum utilities by SongNgư.xyz: TACP, Log In With MediaWiki, and Wizz.",
+      "Open-source MediaWiki and Flarum tools by SongNgư.xyz: TACP, Log In With MediaWiki, and Wizz.",
     seoLicensesTitle: "Licenses & Copyright",
     seoLicensesDesc:
       "Creative Commons licensing for wiki projects, MIT source license, and SIL OFL brand fonts for SongNgư.xyz.",
     seoPrivacyTitle: "Privacy Policy",
     seoPrivacyDesc:
-      "Data minimization, self-hosted assets, and Cloudflare Workers privacy policy for SongNgư.xyz.",
+      "No ads, no trackers, self-hosted fonts, and Cloudflare Workers hosting on SongNgư.xyz.",
     seoContactTitle: "Contact",
     seoContactDesc:
-      "How to reach SongNgư.xyz by email, Discord, Facebook, Twitter, Wikipedia and Miraheze, plus dedicated wiki project emails.",
+      "How to reach SongNgư.xyz by email, WikiOasis, X, Discord, Facebook, Wikimedia and Miraheze, plus dedicated wiki project emails.",
     seoNotFoundTitle: "Page not found",
   },
 };

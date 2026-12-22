@@ -74,12 +74,22 @@ function DuAn() {
               style={{ background: wiki.tileBg }}
               className="group relative flex flex-col items-center justify-between aspect-[1/1.12] p-5 rounded-[3px] border border-white/15 text-white text-center cursor-pointer overflow-hidden transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-sn-jade hover:shadow-[0_14px_32px_rgba(11,10,31,0.28)]"
             >
-              <span
-                translate="no"
-                className="self-end text-[13px] font-medium px-2 py-0.5 rounded-[2px] bg-[#0b0a1f]/40 text-sn-jade"
-              >
-                {wiki.star}
-              </span>
+              <div className="w-full flex items-center justify-end gap-1.5 flex-wrap">
+                {wiki.isOriginal && (
+                  <span
+                    translate="no"
+                    className="text-[11px] font-semibold tracking-[0.04em] uppercase px-2 py-0.5 rounded-[2px] border border-sn-jade/45 bg-sn-jade/18 text-[#f2f6fb]"
+                  >
+                    ORIGINAL PROJECT
+                  </span>
+                )}
+                <span
+                  translate="no"
+                  className="text-[13px] font-medium px-2 py-0.5 rounded-[2px] bg-[#0b0a1f]/40 text-sn-jade"
+                >
+                  {wiki.star}
+                </span>
+              </div>
 
               <div className="my-auto py-2 flex items-center justify-center">
                 <img
@@ -238,13 +248,21 @@ function DuAn() {
                   "radial-gradient(circle at 50% 42%, #29245c 0%, #121030 62%, #09081b 100%)",
               }}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span
                   translate="no"
                   className="text-[14px] font-medium px-2.5 py-0.5 rounded-[3px] border border-sn-jade/40 bg-sn-jade/15 text-sn-jade"
                 >
                   {activeWiki.star}
                 </span>
+                {activeWiki.isOriginal && (
+                  <span
+                    translate="no"
+                    className="text-[12px] font-semibold tracking-[0.04em] uppercase px-2.5 py-0.5 rounded-[3px] border border-sn-purple-light/50 bg-sn-purple/35 text-[#f2f6fb]"
+                  >
+                    ORIGINAL PROJECT
+                  </span>
+                )}
               </div>
 
               <div className="my-5 flex items-center justify-center">
@@ -299,20 +317,9 @@ function DuAn() {
                 </div>
 
                 <dl
-                  className="m-0 mt-6 pt-5 border-t grid grid-cols-2 gap-4"
+                  className="m-0 mt-6 pt-5 border-t grid grid-cols-1 sm:grid-cols-3 gap-4"
                   style={{ borderColor: "var(--sn-border)" }}
                 >
-                  <div>
-                    <dt
-                      className="text-[14px] font-medium"
-                      style={{ color: "var(--sn-muted)" }}
-                    >
-                      {t.metaStarted}
-                    </dt>
-                    <dd className="m-0 mt-1 font-medium text-[16px]">
-                      {activeWiki.started}
-                    </dd>
-                  </div>
                   <div>
                     <dt
                       className="text-[14px] font-medium"

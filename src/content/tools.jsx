@@ -40,7 +40,7 @@ export const tools = {
         },
       ],
       description:
-        "Bảng lệnh điều khiển bằng bàn phím cho mọi giao diện MediaWiki (trừ Citizen). Nhấn Ctrl\u00A0+\u00A0K hoặc phím / để tìm trang, mở nhanh trang gần đây, chạy tác vụ trang và duyệt không gian tên, thể loại hay lịch sử. Chỉ cần MediaWiki core và tiện ích Gadgets — không cần cài PHP extension.",
+        "Bảng lệnh điều khiển bằng bàn phím cho mọi giao diện MediaWiki (trừ Citizen). Nhấn Ctrl\u00A0+\u00A0K hoặc phím / để tìm trang, mở trang gần đây, chạy tác vụ trang và duyệt không gian tên, thể loại hay lịch sử. Chỉ cần MediaWiki core và tiện ích Gadgets, không cần cài thêm PHP extension.",
       actions: [
         {
           label: "GitHub",
@@ -78,7 +78,7 @@ export const tools = {
         },
       ],
       description:
-        "Phần mở rộng cho diễn đàn Flarum (phát triển trên nền FoF OAuth) cho phép người dùng đăng nhập bằng tài khoản từ bất kỳ trang MediaWiki nào bật OAuth 2.0. Cài đặt nhanh qua Composer để đồng bộ tài khoản giữa wiki và diễn đàn cộng đồng.",
+        "Phần mở rộng cho diễn đàn Flarum (viết trên nền FoF OAuth) cho phép đăng nhập bằng tài khoản từ bất kỳ trang MediaWiki nào bật OAuth 2.0. Cài qua Composer để dùng chung tài khoản giữa wiki và diễn đàn.",
       actions: [
         {
           label: "GitHub",
@@ -119,7 +119,7 @@ export const tools = {
         },
       ],
       description:
-        "Dự án phần mở rộng MediaWiki đang trong giai đoạn thống nhất thiết kế, hướng tới mục tiêu trở thành giải pháp thay thế tiện ích mở rộng Page Forms ổn định, dễ bảo trì và có thể sử dụng lâu dài cho các wiki cộng đồng.",
+        "Phần mở rộng MediaWiki đang trong giai đoạn thống nhất thiết kế, dự kiến thay thế Page Forms theo hướng ổn định và dùng được lâu dài cho các wiki cộng đồng.",
       actions: [
         {
           label: "Theo dõi trên GitHub",
@@ -154,7 +154,7 @@ export const tools = {
         },
       ],
       description:
-        "A keyboard-driven command palette gadget for every MediaWiki skin except Citizen. Press Ctrl\u00A0+\u00A0K or / to search pages, jump to recent history, run page actions, and browse namespaces, categories, and users. Requires only MediaWiki core and Gadgets — no PHP extension needed.",
+        "A keyboard command palette for every MediaWiki skin except Citizen. Press Ctrl\u00A0+\u00A0K or / to search pages, open recent history, run page actions, and browse namespaces, categories, and users. It only needs MediaWiki core and the Gadgets extension, with no PHP extension required.",
       actions: [
         {
           label: "GitHub",
@@ -192,7 +192,7 @@ export const tools = {
         },
       ],
       description:
-        "An addon for FoF OAuth that lets users sign into a Flarum forum from any MediaWiki instance with OAuth 2.0 enabled. Install via Composer to keep accounts unified across your wiki and companion forum.",
+        "A FoF OAuth addon that lets people sign in to a Flarum forum with an account from any MediaWiki site that has OAuth 2.0 enabled. Install it with Composer to share accounts between your wiki and forum.",
       actions: [
         {
           label: "GitHub",
@@ -233,7 +233,7 @@ export const tools = {
         },
       ],
       description:
-        "An upcoming MediaWiki extension currently in design, intended to serve as a stable, maintainable, long-term replacement for the Page Forms extension across community wikis.",
+        "A MediaWiki extension in early design, planned as a stable, long-term replacement for Page Forms on community wikis.",
       actions: [
         {
           label: "Follow on GitHub",

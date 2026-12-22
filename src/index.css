@@ -272,7 +272,7 @@ dialog.irwa-modal::backdrop {
     scroll-behavior: auto;
   }
   .marquee-track {
-    animation: none !important;
+    animation-duration: 72s;
   }
   .sn-btn-primary,
   .sn-btn-secondary-hero {
