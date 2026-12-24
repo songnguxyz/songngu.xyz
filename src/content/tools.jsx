@@ -23,7 +23,9 @@ export const tools = {
       brandLogoUrl: "/tacp-logo.svg",
       brandLogoAlt: "Biểu trưng TACP",
       icon: <CommandKeyIcon className="w-6 h-6" aria-hidden="true" />,
-      screenshotUrl: null, // Thay bằng "/screenshots/tacp.webp" khi có ảnh thực tế
+      screenshotUrl: "/screenshots/tacp.webp",
+      screenshotWidth: 640,
+      screenshotHeight: 458,
       previewKind: "tacp",
       meta: [
         {
@@ -137,7 +139,9 @@ export const tools = {
       brandLogoUrl: "/tacp-logo.svg",
       brandLogoAlt: "TACP logo",
       icon: <CommandKeyIcon className="w-6 h-6" aria-hidden="true" />,
-      screenshotUrl: null,
+      screenshotUrl: "/screenshots/tacp.webp",
+      screenshotWidth: 640,
+      screenshotHeight: 458,
       previewKind: "tacp",
       meta: [
         {

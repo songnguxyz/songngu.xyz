@@ -18,10 +18,10 @@ function ToolPreview({ tool, lang, placeholderNote }) {
         <img
           src={tool.screenshotUrl}
           alt={tool.name}
-          width="640"
-          height="400"
+          width={tool.screenshotWidth || 640}
+          height={tool.screenshotHeight || 400}
           loading="lazy"
-          className="w-full h-auto block object-cover"
+          className="w-full h-auto block"
         />
       </figure>
     );
