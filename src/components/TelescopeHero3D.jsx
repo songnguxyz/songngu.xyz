@@ -15,19 +15,61 @@ function getLensRadius(W, H) {
   return Math.max(124, Math.min(205, Math.min(W * 0.28, H * 0.3)));
 }
 
-function traceOceanRing(ctx, baseR, t, idx, amp, steps = 64) {
-  for (let i = 0; i <= steps; i++) {
-    const th = (i / steps) * Math.PI * 2;
+const RING_STEPS = 64;
+const RING_TH = Array.from({ length: RING_STEPS + 1 }, (_, i) => (i / RING_STEPS) * Math.PI * 2);
+const RING_COS = RING_TH.map((th) => Math.cos(th));
+const RING_SIN = RING_TH.map((th) => Math.sin(th));
+const WAVE_RADII = [34, 70, 114, 166, 226];
+const WAVE_COLORS = [
+  "rgba(88, 215, 227, 0.85)",
+  "rgba(47, 150, 202, 0.68)",
+  "rgba(94, 23, 235, 0.62)",
+  "rgba(167, 139, 250, 0.36)",
+  "rgba(88, 215, 227, 0.18)",
+];
+
+function traceOceanRing(ctx, baseR, t, idx, amp) {
+  for (let i = 0; i <= RING_STEPS; i++) {
+    const th = RING_TH[i];
     const w1 = Math.sin(th * 3 - t * 1.15 + idx * 1.1) * (amp * 0.55);
     const w2 = Math.sin(th * 5 + t * 0.85 - idx * 0.7) * (amp * 0.3);
     const w3 = Math.cos(th * 8 - t * 1.6 + idx * 1.9) * (amp * 0.15);
     const r = baseR + w1 + w2 + w3;
-    const x = Math.cos(th) * r;
-    const y = Math.sin(th) * r;
+    const x = RING_COS[i] * r;
+    const y = RING_SIN[i] * r;
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
   ctx.closePath();
+}
+
+const FALLBACK_CLOUDS = [
+  { bx: 0.16, by: 0.82, rx: 0.28, ry: 0.16, speed: 0.012, back: true },
+  { bx: 0.52, by: 0.78, rx: 0.34, ry: 0.18, speed: 0.009, back: true },
+  { bx: 0.86, by: 0.83, rx: 0.3, ry: 0.17, speed: 0.011, back: true },
+  { bx: 0.24, by: 0.94, rx: 0.32, ry: 0.16, speed: -0.016, back: false },
+  { bx: 0.66, by: 0.95, rx: 0.36, ry: 0.18, speed: -0.014, back: false },
+];
+
+function drawFallbackClouds(ctx, W, H, isDark, tSec) {
+  for (const cl of FALLBACK_CLOUDS) {
+    const shift = ((tSec * cl.speed) % 1.4 + 1.4) % 1.4 - 0.7;
+    const cx = ((cl.bx + shift + 1.4) % 1.4 - 0.2) * W;
+    const cy = cl.by * H;
+    const r = Math.max(W * cl.rx, H * cl.ry);
+    const g = ctx.createRadialGradient(cx, cy, r * 0.08, cx, cy, r);
+    if (isDark) {
+      g.addColorStop(0, cl.back ? "rgba(28, 24, 68, 0.58)" : "rgba(42, 34, 92, 0.66)");
+      g.addColorStop(1, "rgba(11, 10, 31, 0)");
+    } else {
+      g.addColorStop(0, cl.back ? "rgba(230, 238, 250, 0.72)" : "rgba(250, 252, 255, 0.82)");
+      g.addColorStop(1, "rgba(243, 246, 250, 0)");
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, r * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 // 240 ngôi sao nền có chiều sâu Z tạo hiệu ứng thị sai 3D thực
@@ -338,114 +380,92 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
     elapsed: 0,
   });
 
+  const wakeRef = useRef(null);
+
   useEffect(() => {
     simRef.current.isDark = isDark;
+    wakeRef.current?.();
   }, [isDark]);
 
   useEffect(() => {
     simRef.current.paused = paused;
+    wakeRef.current?.();
   }, [paused]);
 
-  // Vòng lặp Three.js + 3D Celestial Optics Canvas
+  // Vòng lặp Three.js + 3D Celestial Optics Canvas (tối ưu main thread & LCP)
   useEffect(() => {
     const stage = stageRef.current;
     const glCanvas = glCanvasRef.current;
     const starCanvas = starCanvasRef.current;
     if (!stage || !glCanvas || !starCanvas) return undefined;
 
+    const ctx = starCanvas.getContext("2d");
+
+    let disposed = false;
     let renderer = null;
     let scene = null;
     let camera = null;
     let material = null;
     let geometry = null;
     let noiseTex = null;
-
-    const handleContextLost = (e) => {
-      e.preventDefault();
-      renderer = null;
-    };
-    glCanvas.addEventListener("webglcontextlost", handleContextLost, false);
-
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas: glCanvas,
-        alpha: false,
-        antialias: false,
-        powerPreference: "default",
-      });
-      noiseTex = createNoiseTexture();
-      scene = new THREE.Scene();
-      camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-      material = new THREE.ShaderMaterial({
-        vertexShader: VERTEX_SHADER,
-        fragmentShader: FRAGMENT_SHADER,
-        uniforms: {
-          uRes: { value: new THREE.Vector2(1, 1) },
-          uTime: { value: 0 },
-          uLens: { value: new THREE.Vector2(0, 0) },
-          uLensR: { value: 180 },
-          uDark: { value: simRef.current.isDark ? 1.0 : 0.0 },
-          uNoise: { value: noiseTex },
-        },
-        depthWrite: false,
-        depthTest: false,
-      });
-
-      geometry = new THREE.PlaneGeometry(2, 2);
-      scene.add(new THREE.Mesh(geometry, material));
-    } catch {
-      renderer = null;
-    }
+    let webglDisabled = false;
+    let slowGlFrames = 0;
 
     let rafId = 0;
+    let glInitTimer = 0;
     let lastNow = performance.now();
+    let lastGlRenderAt = -1000;
     let prevHudKey = "";
     let prevW = 0;
     let prevH = 0;
     let prevGlDpr = 0;
+    let prevDpr = 0;
+
+    // Cache kích thước qua ResizeObserver để KHÔNG gọi getBoundingClientRect() mỗi frame
+    let cachedW = Math.max(1, stage.clientWidth || window.innerWidth || 1280);
+    let cachedH = Math.max(1, stage.clientHeight || 680);
+    let cachedDefault = getDefaultPos(cachedW);
+    let cachedLensR = getLensRadius(cachedW, cachedH);
+
+    // Cache DOM style strings & tài nguyên 2D canvas
+    let prevHitSize = "";
+    let prevHitTransform = "";
+    let prevClipVal = "";
+    let prevGlLensKey = "";
+    let cachedFallbackGrad = null;
+    let cachedFallbackKey = "";
+    let cachedConstKey = "";
+    let cachedConstData = null;
 
     const isLowPowerHardware =
       typeof navigator !== "undefined" &&
       ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         (navigator.deviceMemory && navigator.deviceMemory <= 4));
 
-    const renderFrame = (now) => {
-      if (typeof document !== "undefined" && document.hidden) {
-        lastNow = now;
-        rafId = requestAnimationFrame(renderFrame);
-        return;
-      }
+    const handleContextLost = (e) => {
+      e.preventDefault();
+      renderer = null;
+      webglDisabled = true;
+      glCanvas.style.display = "none";
+      prevFallbackRefresh();
+      scheduleFrame();
+    };
+    glCanvas.addEventListener("webglcontextlost", handleContextLost, false);
 
-      const dt = Math.min((now - lastNow) * 0.001, 0.05);
-      lastNow = now;
-      const sim = simRef.current;
-      if (!sim.paused) {
-        sim.elapsed += dt;
-      }
+    const prevFallbackRefresh = () => {
+      cachedFallbackKey = "";
+      prevGlLensKey = "";
+    };
 
+    const measureLayout = () => {
       const rect = stage.getBoundingClientRect();
       const W = Math.max(1, Math.round(rect.width));
       const H = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const glDpr = W < 768 || isLowPowerHardware ? 1 : Math.min(dpr, 1.5);
+      cachedW = W;
+      cachedH = H;
 
-      // Giảm giật khi chuyển kích thước; giữ starCanvas nét ở DPR đầy đủ, hạ DPR WebGL trên máy yếu
-      if (starCanvas.width !== Math.round(W * dpr) || starCanvas.height !== Math.round(H * dpr)) {
-        starCanvas.width = Math.round(W * dpr);
-        starCanvas.height = Math.round(H * dpr);
-      }
-      if (renderer && (W !== prevW || H !== prevH || glDpr !== prevGlDpr)) {
-        prevW = W;
-        prevH = H;
-        prevGlDpr = glDpr;
-        renderer.setPixelRatio(glDpr);
-        renderer.setSize(W, H, false);
-      }
-
-      // Tính vị trí nghỉ an toàn giữa khối CTA và thanh HUD ở màn hình hẹp để không bao giờ đè chữ/nút
       let nextDefault = getDefaultPos(W);
-      let lensR = getLensRadius(W, H);
+      let nextLensR = getLensRadius(W, H);
       if (W < 1024) {
         const contentEl = stage.querySelector("[data-hero-content]");
         const hudEl = hudRef.current;
@@ -460,80 +480,236 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
             x: 0.5,
             y: Math.max(0.45, Math.min(0.84, safeMidY / H)),
           };
-          lensR = Math.min(lensR, Math.max(82, Math.floor(safeSpan * 0.42)));
+          nextLensR = Math.min(nextLensR, Math.max(82, Math.floor(safeSpan * 0.42)));
         }
+      }
+      cachedDefault = nextDefault;
+      cachedLensR = nextLensR;
+    };
+
+    const initWebGL = () => {
+      if (disposed || webglDisabled || renderer) return;
+      try {
+        const gl =
+          glCanvas.getContext("webgl2", { alpha: false, antialias: false }) ||
+          glCanvas.getContext("webgl", { alpha: false, antialias: false }) ||
+          glCanvas.getContext("experimental-webgl", { alpha: false, antialias: false });
+        if (!gl) {
+          webglDisabled = true;
+          glCanvas.style.display = "none";
+          return;
+        }
+        // Nhận diện renderer phần mềm (SwiftShader / llvmpipe trong Lighthouse hoặc máy không có GPU rời)
+        // để tránh khóa main thread 20s bằng shader toàn màn hình.
+        const debugExt = gl.getExtension("WEBGL_debug_renderer_info");
+        const gpuName = debugExt
+          ? String(gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) || "")
+          : String(gl.getParameter(gl.RENDERER) || "");
+        if (/swiftshader|llvmpipe|software|mesa offscreen|subzero/i.test(gpuName)) {
+          webglDisabled = true;
+          glCanvas.style.display = "none";
+          scheduleFrame();
+          return;
+        }
+
+        renderer = new THREE.WebGLRenderer({
+          canvas: glCanvas,
+          context: gl,
+          alpha: false,
+          antialias: false,
+          powerPreference: "default",
+        });
+        noiseTex = createNoiseTexture();
+        scene = new THREE.Scene();
+        camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+        material = new THREE.ShaderMaterial({
+          vertexShader: VERTEX_SHADER,
+          fragmentShader: FRAGMENT_SHADER,
+          uniforms: {
+            uRes: { value: new THREE.Vector2(1, 1) },
+            uTime: { value: 0 },
+            uLens: { value: new THREE.Vector2(0, 0) },
+            uLensR: { value: 180 },
+            uDark: { value: simRef.current.isDark ? 1.0 : 0.0 },
+            uNoise: { value: noiseTex },
+          },
+          depthWrite: false,
+          depthTest: false,
+        });
+
+        geometry = new THREE.PlaneGeometry(2, 2);
+        scene.add(new THREE.Mesh(geometry, material));
+        glCanvas.style.display = "block";
+        prevGlLensKey = "";
+        lastGlRenderAt = -1000;
+        scheduleFrame();
+      } catch {
+        renderer = null;
+        webglDisabled = true;
+        glCanvas.style.display = "none";
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (disposed || rafId || (typeof document !== "undefined" && document.hidden)) {
+        return;
+      }
+      lastNow = performance.now();
+      rafId = requestAnimationFrame(renderFrame);
+    };
+    wakeRef.current = scheduleFrame;
+
+    const renderFrame = (now) => {
+      rafId = 0;
+      if (disposed || (typeof document !== "undefined" && document.hidden)) {
+        return;
+      }
+
+      const dt = Math.min(Math.max((now - lastNow) * 0.001, 0), 0.05);
+      lastNow = now;
+      const sim = simRef.current;
+      if (!sim.paused) {
+        sim.elapsed += dt;
+      }
+
+      const W = cachedW;
+      const H = cachedH;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Bầu trời mây mềm nên hạ DPR WebGL xuống 0.65 (mobile/máy yếu) / 1.0 (desktop) để giảm 2–2.5× số pixel shader,
+      // trong khi starCanvas vẫn giữ DPR đầy đủ để sao, chữ và vòng sóng luôn sắc nét.
+      const glDpr = W < 768 || isLowPowerHardware ? 0.65 : Math.min(dpr, 1.0);
+
+      if (
+        starCanvas.width !== Math.round(W * dpr) ||
+        starCanvas.height !== Math.round(H * dpr) ||
+        dpr !== prevDpr
+      ) {
+        prevDpr = dpr;
+        starCanvas.width = Math.round(W * dpr);
+        starCanvas.height = Math.round(H * dpr);
+      }
+      if (renderer && (W !== prevW || H !== prevH || glDpr !== prevGlDpr)) {
+        prevW = W;
+        prevH = H;
+        prevGlDpr = glDpr;
+        renderer.setPixelRatio(glDpr);
+        renderer.setSize(W, H, false);
+        prevGlLensKey = "";
       }
 
       if (
-        Math.abs(nextDefault.x - sim.defaultX) > 0.002 ||
-        Math.abs(nextDefault.y - sim.defaultY) > 0.002
+        Math.abs(cachedDefault.x - sim.defaultX) > 0.002 ||
+        Math.abs(cachedDefault.y - sim.defaultY) > 0.002
       ) {
-        sim.defaultX = nextDefault.x;
-        sim.defaultY = nextDefault.y;
+        sim.defaultX = cachedDefault.x;
+        sim.defaultY = cachedDefault.y;
         if (!sim.userMoved) {
-          sim.targetX = nextDefault.x;
-          sim.targetY = nextDefault.y;
-          sim.lensX = nextDefault.x;
-          sim.lensY = nextDefault.y;
+          sim.targetX = cachedDefault.x;
+          sim.targetY = cachedDefault.y;
+          sim.lensX = cachedDefault.x;
+          sim.lensY = cachedDefault.y;
         }
       }
 
       const ease = sim.paused ? 1 : 0.16;
-      sim.lensX += (sim.targetX - sim.lensX) * ease;
-      sim.lensY += (sim.targetY - sim.lensY) * ease;
+      const dxTarget = sim.targetX - sim.lensX;
+      const dyTarget = sim.targetY - sim.lensY;
+      sim.lensX += dxTarget * ease;
+      sim.lensY += dyTarget * ease;
+      const settled = Math.hypot(sim.targetX - sim.lensX, sim.targetY - sim.lensY) < 0.0005;
+      if (settled) {
+        sim.lensX = sim.targetX;
+        sim.lensY = sim.targetY;
+      }
 
       const lensPxX = sim.lensX * W;
       const lensPxY = sim.lensY * H;
+      const lensR = cachedLensR;
 
-      // Đặt vùng kéo bằng transform GPU (không mutate top/left)
+      // Chỉ cập nhật DOM style khi kích thước/vị trí thực sự thay đổi
       const hitEl = hitAreaRef.current;
       if (hitEl) {
-        hitEl.style.width = `${lensR * 2}px`;
-        hitEl.style.height = `${lensR * 2}px`;
-        hitEl.style.transform = `translate3d(${lensPxX - lensR}px, ${lensPxY - lensR}px, 0)`;
+        const sizeStr = `${lensR * 2}px`;
+        if (sizeStr !== prevHitSize) {
+          prevHitSize = sizeStr;
+          hitEl.style.width = sizeStr;
+          hitEl.style.height = sizeStr;
+        }
+        const trStr = `translate3d(${(lensPxX - lensR).toFixed(1)}px, ${(lensPxY - lensR).toFixed(1)}px, 0)`;
+        if (trStr !== prevHitTransform) {
+          prevHitTransform = trStr;
+          hitEl.style.transform = trStr;
+        }
       }
 
-      // Đồng bộ vòng cắt clip-path đảo màu chữ khớp từng pixel (tương thích cả Safari WebKit & Firefox)
+      // Đồng bộ vòng cắt clip-path đảo màu chữ (tương thích cả Safari WebKit & Firefox)
       const invEl = invertedOverlayRef.current;
       if (invEl) {
-        const clipVal = `circle(${lensR}px at ${lensPxX}px ${lensPxY}px)`;
-        invEl.style.clipPath = clipVal;
-        invEl.style.webkitClipPath = clipVal;
+        const clipVal = `circle(${lensR}px at ${lensPxX.toFixed(1)}px ${lensPxY.toFixed(1)}px)`;
+        if (clipVal !== prevClipVal) {
+          prevClipVal = clipVal;
+          invEl.style.clipPath = clipVal;
+          invEl.style.webkitClipPath = clipVal;
+        }
       }
 
       // 1) Three.js WebGL Volumetric Sky + Clouds + Optical Refraction Glass
-      if (renderer && material && scene && camera) {
-        material.uniforms.uRes.value.set(W * glDpr, H * glDpr);
-        material.uniforms.uTime.value = sim.elapsed;
-        material.uniforms.uLens.value.set(lensPxX * glDpr, lensPxY * glDpr);
-        material.uniforms.uLensR.value = lensR * glDpr;
-        material.uniforms.uDark.value = sim.isDark ? 1.0 : 0.0;
-        renderer.render(scene, camera);
+      // Giới hạn nhịp vẽ shader ở ~30fps khi thấu kính đứng yên (mây trôi chậm nên vẫn mượt như 60fps)
+      if (renderer && material && scene && camera && !webglDisabled) {
+        const glLensKey = `${Math.round(lensPxX)}|${Math.round(lensPxY)}|${Math.round(lensR)}|${sim.isDark ? 1 : 0}`;
+        const needGlDraw = glLensKey !== prevGlLensKey || (!sim.paused && now - lastGlRenderAt >= 32);
+        if (needGlDraw) {
+          prevGlLensKey = glLensKey;
+          lastGlRenderAt = now;
+          const glT0 = performance.now();
+          material.uniforms.uRes.value.set(W * glDpr, H * glDpr);
+          material.uniforms.uTime.value = sim.elapsed;
+          material.uniforms.uLens.value.set(lensPxX * glDpr, lensPxY * glDpr);
+          material.uniforms.uLensR.value = lensR * glDpr;
+          material.uniforms.uDark.value = sim.isDark ? 1.0 : 0.0;
+          renderer.render(scene, camera);
+          const glCost = performance.now() - glT0;
+          if (glCost > 45) {
+            slowGlFrames += 1;
+            if (slowGlFrames >= 3) {
+              webglDisabled = true;
+              glCanvas.style.display = "none";
+            }
+          } else {
+            slowGlFrames = 0;
+          }
+        }
       }
 
       // 2) 3D Parallax Stars, Tilted Alrescha Waves, Exact IAU Constellations & Optical Bezel
-      const ctx = starCanvas.getContext("2d");
       if (ctx) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
 
-        // Nếu WebGL bị tắt, vẽ nền chuyển sắc dự phòng
-        if (!renderer) {
-          const fallback = ctx.createLinearGradient(0, 0, 0, H);
-          if (sim.isDark) {
-            fallback.addColorStop(0, "#060514");
-            fallback.addColorStop(0.6, "#0b0a1f");
-            fallback.addColorStop(1, "#17133a");
-          } else {
-            fallback.addColorStop(0, "#cde3f7");
-            fallback.addColorStop(0.6, "#e6effa");
-            fallback.addColorStop(1, "#f6f5fb");
-          }
-          ctx.fillStyle = fallback;
-          ctx.fillRect(0, 0, W, H);
-        }
-
         const tSec = sim.elapsed;
+
+        // Nền bầu trời + mây mềm dự phòng khi WebGL tắt hoặc chạy trên GPU phần mềm
+        if (!renderer || webglDisabled) {
+          const fbKey = `${H}|${sim.isDark ? 1 : 0}`;
+          if (fbKey !== cachedFallbackKey || !cachedFallbackGrad) {
+            cachedFallbackKey = fbKey;
+            const fallback = ctx.createLinearGradient(0, 0, 0, H);
+            if (sim.isDark) {
+              fallback.addColorStop(0, "#060514");
+              fallback.addColorStop(0.58, "#0b0a1f");
+              fallback.addColorStop(1, "#191540");
+            } else {
+              fallback.addColorStop(0, "#9ec7eb");
+              fallback.addColorStop(0.56, "#d4e6f8");
+              fallback.addColorStop(1, "#f3f6fa");
+            }
+            cachedFallbackGrad = fallback;
+          }
+          ctx.fillStyle = cachedFallbackGrad;
+          ctx.fillRect(0, 0, W, H);
+          drawFallbackClouds(ctx, W, H, sim.isDark, tSec);
+        }
 
         // Sao nền ngoài kính ở chế độ tối
         if (sim.isDark) {
@@ -554,7 +730,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
         ctx.arc(lensPxX, lensPxY, lensR - 1, 0, Math.PI * 2);
         ctx.clip();
 
-        if (!renderer) {
+        if (!renderer || webglDisabled) {
           ctx.fillStyle = "#08061a";
           ctx.fillRect(lensPxX - lensR, lensPxY - lensR, lensR * 2, lensR * 2);
         }
@@ -586,13 +762,24 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
         ctx.stroke();
         ctx.setLineDash([]);
 
+        // Cache toạ độ gốc 5 chòm sao IAU theo (W, H, lensR, defaultY)
+        const constKey = `${W}|${H}|${lensR}|${sim.defaultY.toFixed(3)}`;
+        if (constKey !== cachedConstKey || !cachedConstData) {
+          cachedConstKey = constKey;
+          cachedConstData = IAU_CONSTELLATIONS.map((c) => ({
+            c,
+            data: getConstellationCoords(c, W, H, lensR, sim.defaultY),
+          }));
+        }
+
         // Vẽ 5 chòm sao IAU + phát hiện chòm sao gần tâm kính nhất
         let nearest = null;
         let nearestDist = lensR * 0.92;
         const waveScale = lensR / 205;
+        const labelPx = W < 640 ? 11 : 12;
+        ctx.font = `500 ${labelPx}px "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif`;
 
-        for (const c of IAU_CONSTELLATIONS) {
-          const data = getConstellationCoords(c, W, H, lensR, sim.defaultY);
+        for (const { c, data } of cachedConstData) {
           const projected = data.pts.map((pt) => ({
             ...pt,
             ...projectStar(pt.bx, pt.by, pt.z, lensPxX, lensPxY, lensR, W, H, true),
@@ -617,26 +804,17 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
             ctx.arc(alr.x, alr.y, glowR, 0, Math.PI * 2);
             ctx.fill();
 
-            const waveRadii = [34, 70, 114, 166, 226];
-            const waveColors = [
-              "rgba(88, 215, 227, 0.85)",
-              "rgba(47, 150, 202, 0.68)",
-              "rgba(94, 23, 235, 0.62)",
-              "rgba(167, 139, 250, 0.36)",
-              "rgba(88, 215, 227, 0.18)",
-            ];
-
             ctx.save();
             ctx.translate(alr.x, alr.y);
             ctx.rotate(-0.18 + (sim.lensX - sim.defaultX) * 0.15);
             ctx.scale(1.0, 0.88 + (sim.lensY - sim.defaultY) * 0.12);
 
-            waveRadii.forEach((baseR, idx) => {
-              const r = baseR * waveScale;
+            for (let idx = 0; idx < WAVE_RADII.length; idx++) {
+              const r = WAVE_RADII[idx] * waveScale;
               const amp = (2.6 + idx * 1.45) * waveScale;
               ctx.beginPath();
               traceOceanRing(ctx, r, tSec, idx, amp);
-              ctx.strokeStyle = waveColors[idx];
+              ctx.strokeStyle = WAVE_COLORS[idx];
               ctx.lineWidth = idx === 0 ? 2 : 1.45;
               ctx.stroke();
 
@@ -648,7 +826,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
                 ctx.lineWidth = 0.85;
                 ctx.stroke();
               }
-            });
+            }
 
             // 2 gợn sóng mảnh lan tỏa đều từ Alrescha ra mép kính
             const maxRippleR = 240 * waveScale;
@@ -668,6 +846,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
           }
 
           // Đường nối chuẩn IAU
+          ctx.lineCap = "round";
           for (const [a, b] of c.edges) {
             const p1 = projected[a];
             const p2 = projected[b];
@@ -675,7 +854,6 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
               c.highlightEdges &&
               c.highlightEdges.some(([u, v]) => (u === a && v === b) || (u === b && v === a));
 
-            ctx.lineCap = "round";
             if (isHi) {
               ctx.strokeStyle = "rgba(167, 139, 250, 0.32)";
               ctx.lineWidth = 6.5;
@@ -729,8 +907,6 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
             }
 
             if (c.isPrimary && st.label) {
-              const labelPx = W < 640 ? 11 : 12;
-              ctx.font = `500 ${labelPx}px "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif`;
               ctx.fillStyle =
                 st.kind === "alrescha" ? "#58D7E3" : "rgba(235, 233, 252, 0.92)";
               ctx.textAlign = st.kind === "alrescha" ? "center" : "left";
@@ -818,13 +994,56 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
         }
       }
 
-      rafId = requestAnimationFrame(renderFrame);
+      // Chỉ tiếp tục vòng lặp khi đang có chuyển động hoặc đang kéo thả
+      if (!sim.paused || sim.isDragging || !settled) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
     };
 
-    rafId = requestAnimationFrame(renderFrame);
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        scheduleFrame();
+      }
+    };
+
+    const handleResize = () => {
+      measureLayout();
+      scheduleFrame();
+    };
+
+    measureLayout();
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => {
+        measureLayout();
+        scheduleFrame();
+      });
+      ro.observe(stage);
+      const contentEl = stage.querySelector("[data-hero-content]");
+      if (contentEl) ro.observe(contentEl);
+      if (hudRef.current) ro.observe(hudRef.current);
+    } else {
+      window.addEventListener("resize", handleResize);
+    }
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // Vẽ khung đầu tiên nhẹ bằng 2D để không chặn LCP, sau đó mới khởi tạo WebGL
+    scheduleFrame();
+    glInitTimer = window.setTimeout(initWebGL, 0);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      wakeRef.current = null;
+      if (glInitTimer) window.clearTimeout(glInitTimer);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      else window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       glCanvas.removeEventListener("webglcontextlost", handleContextLost);
       if (noiseTex) noiseTex.dispose();
       if (geometry) geometry.dispose();
@@ -843,6 +1062,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
     sim.dragOffX = sim.targetX - (e.clientX - rect.left) / rect.width;
     sim.dragOffY = sim.targetY - (e.clientY - rect.top) / rect.height;
     setDragging(true);
+    wakeRef.current?.();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -860,12 +1080,14 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
     const ny = (e.clientY - rect.top) / rect.height + sim.dragOffY;
     sim.targetX = Math.max(0.08, Math.min(0.92, nx));
     sim.targetY = Math.max(0.12, Math.min(0.88, ny));
+    wakeRef.current?.();
   };
 
   const handlePointerEnd = (e) => {
     if (!simRef.current.isDragging) return;
     simRef.current.isDragging = false;
     setDragging(false);
+    wakeRef.current?.();
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
@@ -897,7 +1119,10 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
       sim.userMoved = false;
       sim.targetX = sim.defaultX;
       sim.targetY = sim.defaultY;
+    } else {
+      return;
     }
+    wakeRef.current?.();
   };
 
   const resetLens = () => {
@@ -905,6 +1130,7 @@ function TelescopeHero3D({ isDark, children, invertedOverlay = null }) {
     sim.userMoved = false;
     sim.targetX = sim.defaultX;
     sim.targetY = sim.defaultY;
+    wakeRef.current?.();
   };
 
   const lockedConstellation = IAU_CONSTELLATIONS.find(
